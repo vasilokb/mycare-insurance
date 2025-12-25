@@ -1,0 +1,12 @@
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+  flex-direction: column;
+  width: 100%;
+}
+
+.buttonWrapper {
+  margin-top: 16px;
+}

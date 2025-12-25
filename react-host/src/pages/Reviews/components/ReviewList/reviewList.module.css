@@ -1,0 +1,50 @@
+.reviewBox {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+.userName{
+  display:flex;
+  align-items: center;
+}
+
+.reviewHeader {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.reviewText {
+  margin-top: 8px;
+}
+
+.readMoreButton {
+  margin-top: 8px;
+  padding: 0;
+  text-transform: none;
+}
+
+.readMoreButton {
+  margin-top: 8px;
+  padding: 0;
+  text-transform: none;
+  align-self: flex-start;
+}
+
+.verifiedIcon {
+  color: rgb(156, 39, 176);
+  margin-top: 5px;
+}
+
+.insResponse{
+  margin-left: 8px;
+}
+
+.companyIcon {
+  width: 18px; 
+  height: 18px;
+  margin-right: 8px;
+  vertical-align: middle;
+}

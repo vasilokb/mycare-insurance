@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2025-09-18-add-secondary-number-companies_addresses-with-default
+      author: aleksandr.zuev
+      changes:
+        - addColumn:
+            tableName: companies_addresses
+            columns:
+              - column:
+                  name: secondary_number
+                  type: varchar(20)
+                  defaultValue: "01"
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropColumn:
+            columnName: secondary_number
+            tableName: companies_addresses
+
+  - changeSet:
+      id: 2025-09-18-drop-default-secondary-number
+      author: aleksandr.zuev
+      changes:
+        - dropDefaultValue:
+            tableName: companies_addresses
+            columnName: secondary_number
+            columnDataType: varchar(20)
+      rollback:
+        - addDefaultValue:
+            tableName: companies_addresses
+            columnName: secondary_number
+            columnDataType: varchar(20)
+            defaultValue: "01"

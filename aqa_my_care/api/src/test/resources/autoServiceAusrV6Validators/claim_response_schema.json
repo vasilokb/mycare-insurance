@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "propertyId": { "type": "string" },
+    "claimId": { "type": "string" },
+    "status": { "type": "string" }
+  },
+  "required": ["propertyId", "claimId", "status"]
+}

@@ -1,0 +1,36 @@
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 80%;
+  max-width: 320px;
+}
+
+.wrapper {
+  display: flex;
+  width: 100%;
+  gap: 10px;
+
+  & > section {
+    flex-shrink: 0;
+  }
+}
+
+.dates {
+  display: flex;
+  gap: 5px;
+}
+
+.footer {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+  width: 320px;
+  font-size: 12px;
+
+  & > button {
+    width: 50%;
+  }
+}
+
+/* ! remove this */

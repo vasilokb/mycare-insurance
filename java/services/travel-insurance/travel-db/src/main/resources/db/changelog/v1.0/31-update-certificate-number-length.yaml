@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: update-certificate-number-length
+      author: Ruslan Radevich
+      changes:
+        - sqlFile:
+            path: ${CHANGELOG_DIR}/v1.0/sql/alter-certificate-number-length.sql

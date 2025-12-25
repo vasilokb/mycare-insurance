@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - changeSet:
+      id: update_travel_program_table
+      author: Nazar_Darvesh
+      changes:
+        - addColumn:
+            tableName: travel_program
+            columns:
+              - column:
+                  name: birthdate
+                  type: DATE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: country
+                  type: Country
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sport
+                  type: Sport
+              - column:
+                  name: options_pack_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_travel_program_options
+                    references: options(options_pack_id)

@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: rename_columns_of_agreement_table
+      author: Pavel_Zhykhar
+      changes:
+        - renameColumn:
+            tableName: agreement
+            oldColumnName: agreement_id
+            newColumnName: property_agreement_id
+            columnDataType: UUID
+        - renameColumn:
+            tableName: agreement
+            oldColumnName: number
+            newColumnName: agreement_number
+            columnDataType: VARCHAR(13)

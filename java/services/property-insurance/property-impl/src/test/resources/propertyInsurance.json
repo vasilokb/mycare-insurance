@@ -1,0 +1,17 @@
+{
+  "propertyInsuranceId": "71a007cd-df23-45c2-bfa7-bddc488c4205",
+  "cost": 30000.00,
+  "creationDate": "2025-04-21T12:31:20.858000",
+  "startDate": "2025-04-18",
+  "endDate": "2025-04-20",
+  "insuranceStatus": "PENDING",
+  "parentInsuranceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "sumInsured": 1500000.00,
+  "paymentFrequency": "ONCE_IN_MONTH",
+  "paymentSum": 15000.00,
+  "risksTheft": true,
+  "risksFire": false,
+  "risksFlooding": false,
+  "risksDisasters": true,
+  "documents": "https://example.com/document.jpg"
+}

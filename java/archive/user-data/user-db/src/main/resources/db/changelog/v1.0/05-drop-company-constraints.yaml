@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: drop_company_constraints
+      author: Egor Chagorov
+      changes:
+        - dropNotNullConstraint:
+            catalogName:  pg_tablespace
+            columnDataType:  VARCHAR
+            columnName:  email
+            schemaName:  public
+            tableName:  company

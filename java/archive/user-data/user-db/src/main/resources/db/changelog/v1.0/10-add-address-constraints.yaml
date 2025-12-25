@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-address-constaraints
+      author: Azimov Ruslan
+      changes:
+        - addNotNullConstraint:
+            catalogName: pg_tablespace
+            columnDataType: VARCHAR
+            columnName: street
+            schemaName: public
+            tableName: address
+        - addNotNullConstraint:
+            catalogName: pg_tablespace
+            columnDataType: VARCHAR
+            columnName: house_number
+            schemaName: public
+            tableName: address

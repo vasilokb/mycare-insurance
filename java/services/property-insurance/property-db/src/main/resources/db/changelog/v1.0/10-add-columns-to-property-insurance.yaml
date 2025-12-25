@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: add_columns_to_property_insurance
+      author: Pavel_Zhykhar
+      changes:
+        - addColumn:
+            tableName: property_insurance
+            columns:
+              - column:
+                  name: rejection_date
+                  type: DATE
+              - column:
+                  name: company_id
+                  type: UUID
+              - column:
+                  name: property_type_id
+                  type: UUID
+              - column:
+                  name: property_id
+                  type: UUID

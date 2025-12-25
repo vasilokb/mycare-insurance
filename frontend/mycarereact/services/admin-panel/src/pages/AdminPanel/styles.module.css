@@ -1,0 +1,42 @@
+.container {
+  display: flex;
+}
+
+.content {
+  flex-grow: 1;
+  padding: 16px;
+  min-height: 100vh;
+}
+@media (min-width: 1200px) {
+  .container {
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+  }
+}
+
+.forms {
+  display: flex;
+  justify-content: space-between;
+}
+
+.dropdownInputs {
+  display: flex; 
+}
+
+.filtersType {
+  display:  flex;
+  align-items: center;
+  justify-content: space-around;
+  margin-top: 25px;
+}
+
+
+.filtersDate {
+  display:  flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 86px;
+ }
+ 
+ 

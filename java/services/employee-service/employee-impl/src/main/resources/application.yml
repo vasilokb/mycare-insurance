@@ -1,0 +1,173 @@
+server:
+  port: ${SERVER_PORT}
+
+spring:
+  application:
+    name: ${APPLICATION_NAME}
+  datasource:
+    url: ${DATASOURCE_URL}
+    username: ${DATASOURCE_USERNAME}
+    password: ${DATASOURCE_PASSWORD}
+    driver-class-name: ${DATASOURCE_DRIVER}
+  liquibase:
+    enabled: ${MIGRATION_ENABLED}
+    change-log: ${CHANGELOG_DIR}/${CHANGELOG_FILE}
+    default-schema: ${DEFAULT_SCHEMA}
+    liquibase-schema: ${MIGRATION_SCHEMA}
+  jpa:
+    properties:
+      hibernate:
+        show_sql: ${SHOW_SQL}
+        format_sql: ${SHOW_SQL}
+        ddl-auto: none
+        default_schema: ${DEFAULT_SCHEMA}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    producer:
+      key-serializer: ${KAFKA_PRODUCER_KEY_SERIALIZER}
+      value-serializer: ${KAFKA_PRODUCER_VALUE_SERIALIZER}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP_ID}
+      key-deserializer: ${KAFKA_CONSUMER_KEY_DESERIALIZER}
+      value-deserializer: ${KAFKA_CONSUMER_VALUE_DESERIALIZER}
+    properties:
+      spring.json.trusted.packages: ru.astondevs.mycare.kafka.dto
+  data:
+    redis:
+      host: ${REDIS_HOST}
+      port: ${REDIS_PORT}
+      password: ${REDIS_PASSWORD}
+      database: ${DATABASE}
+      timeout: ${TIMEOUT}
+  web:
+    resources:
+      add-mappings: false
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://${SERVER_IP}:${EUREKA_PORT}/eureka
+  instance:
+    prefer-ip-address: true
+
+logging:
+  level:
+    feign: INFO
+    okhttp3: INFO
+    httpclient: INFO
+    ru.astondevs.mycare.service.impl: INFO
+
+keycloak:
+  url: http://${SERVER_IP}:${KEYCLOAK_PORT}
+  realm: ${KEYCLOAK_REALM}
+  client-id: ${KEYCLOAK_CLIENT_ID}
+  client-secret: ${KEYCLOAK_CLIENT_SECRET}
+  token-url: http://${DNS:localhost}:${KEYCLOAK_PORT}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/token
+  user-info-url: http://${DNS:localhost}:${KEYCLOAK_PORT}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/userinfo
+  callback-auth-url: http://${SERVER_IP}:${PUBLISH_PORT:${SERVER_PORT}}/api/v1/employee-service/auth/callback
+  2fa-base-url: http://${DNS:localhost}:${KEYCLOAK_PORT}/realms/${KEYCLOAK_REALM}/two-factor-auth/manage-2fa/
+  admin:
+    username: ${KEYCLOAK_USERNAME}
+    password: ${KEYCLOAK_PASSWORD}
+
+security:
+  cookie:
+    secure: ${SECURE_COOKIE}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0
+    baggage:
+      enabled: true
+      remote-fields:
+        - correlation-id
+        - client-id
+        - user-agent
+        - ip-address
+      correlation:
+        fields:
+          - correlation-id
+          - client-id
+          - user-agent
+          - ip-address
+    propagation:
+      type: W3C
+  zipkin:
+    tracing:
+      endpoint: "http://zipkin:9411/api/v2/spans"
+
+starter:
+  kafka:
+    topic-creation-enabled: true
+    consumer:
+      enabled: true
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+      group-id: ${KAFKA_CONSUMER_GROUP_ID}
+      dlt-group-id: ${KAFKA_DLT_CONSUMER_GROUP_ID}
+      auto-offset-reset: latest
+      isolation-level: read_committed
+      max-poll-records: 50
+      max-poll-interval-ms: 300000
+      fetch-min-bytes: 1
+      fetch-max-bytes: 52428800
+      auto-commit-interval-ms: 5000
+      dlt:
+        topic-suffix: .DLT
+        max-attempts: 7
+        backoff-type: exponential
+        initial-interval: 2000
+        multiplier: 2.0
+        max-interval: 30000
+        non-retryable-exceptions:
+          - ru.astondevs.mycare.exception.kafka.EventSerializationException
+          - ru.astondevs.mycare.exception.kafka.MissingOutboxIdException
+          - com.fasterxml.jackson.core.JsonProcessingException
+        topic-name-template: ${EMPLOYEE_EVENTS_DLT}
+    mdc:
+      enabled: true
+      keys:
+        - "correlation-id"
+        - "client-id"
+        - "user-agent"
+        - "ip-address"
+        - "traceparent"
+        - "outbox_id"
+    topics:
+      - name: ${EMPLOYEE_CREATED_EVENT}
+        enabled: true
+        partitions: 3
+        replicas: 3
+        configs:
+          min.insync.replicas: "2"
+          retention.ms: "-1"
+          retention.bytes: "-1"
+          cleanup.policy: "compact"
+    strict-producer-properties:
+      enabled: true
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+      key-serializer: "org.apache.kafka.common.serialization.StringSerializer"
+      value-serializer: "org.springframework.kafka.support.serializer.JsonSerializer"
+      acks: "all"
+      enable-idempotence: true
+      retries: 2147483647
+      max-in-flight-requests-per-connection: 1
+      delivery-timeout-ms: "120000"
+      linger-ms: "0"
+      request-timeout-ms: "30000"
+
+app:
+  kafka:
+    topics:
+      employee-events: ${EMPLOYEE_EVENTS}
+      employee-events-dlt: ${EMPLOYEE_EVENTS_DLT}
+
+scheduler:
+  lock:
+    at-least-for: ${LOCK_AT_LEAST_FOR:PT1M}
+    at-most-for: ${LOCK_AT_MOST_FOR:PT6H}

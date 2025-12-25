@@ -1,0 +1,41 @@
+.elem {
+  border: 1px solid white;
+  padding: 40px 20px;
+  border-radius: 20px;
+  position: relative;
+  text-align: center;
+  font-size: 20px;
+  background-color: rgb(242, 238, 244);
+}
+
+.elemIconWrapper {
+  position: absolute;
+  top: -42px;
+  left: 50%;
+  color: white;
+  transform: translateX(-50%);
+
+}
+
+.elemIconNumber {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 24px;
+  z-index: 1;
+} 
+
+.elemIcon {
+  stroke: rgb(163, 64, 190);
+  fill:  rgb(163, 64, 190);
+  width: 80px;
+  height: 80px;
+}
+
+@media (max-width: 800px) {
+  .wrapper {
+    grid-template-columns: 1fr;
+    gap: 50px;
+  }
+}

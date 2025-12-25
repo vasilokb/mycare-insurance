@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-columns-to-property-insurance-table-property-type-id
+      author: Evgeniy Rusakov
+      changes:
+        - addColumn:
+            tableName: property_insurance
+            columns:
+              - column:
+                  name: property_type_id
+                  type: UUID
+                  constraints:
+                    nullable: true

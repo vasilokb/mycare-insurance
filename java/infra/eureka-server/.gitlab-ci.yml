@@ -1,0 +1,123 @@
+stages:
+  - build
+  - package
+  - docker
+  - deploy
+
+default:
+  tags:
+    - dev-java-runner
+
+variables:
+  MAVEN_ARGS: |
+    --settings .m2/settings.xml 
+    --batch-mode 
+    --no-transfer-progress 
+    -Dmaven.plugin.validation=brief 
+    -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository
+
+build:
+  image: maven:3.9.6
+  stage: build
+  script:
+    - mvn $MAVEN_ARGS clean compile
+  only:
+    - merge_requests
+
+.package-template:
+  image: maven:3.9.6
+  stage: package
+  script:
+    - mvn $MAVEN_ARGS -DskipTests package
+  artifacts:
+    expire_in: 30 min
+    paths:
+      - target/*.jar
+
+package:dev:
+  extends: .package-template
+  only:
+    - develop
+
+package:main:
+  extends: .package-template
+  tags:
+    - prod-java-runner
+  only:
+    - main
+
+.docker-template:
+  image: docker:stable
+  stage: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ''
+    DOCKER_HOST: tcp://${SERVER_IP}:2375
+    DOCKER_DRIVER: overlay2
+  script:
+    - echo "${AND_DOCKER_REGISTRY_RW_PASS}" | docker login -u ${AND_REGESTRY_USER_RW} ${AND_DOCKER_REGISTRY_NAME} --password-stdin
+    - docker build --tag ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG} .
+    - docker push ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+
+docker:dev:
+  extends: .docker-template
+  environment:
+    name: dev
+  dependencies:
+    - package:dev
+  only:
+    - develop
+
+docker:main:
+  extends: .docker-template
+  tags:
+    - prod-java-runner
+  environment:
+    name: prod
+  dependencies:
+    - package:main
+  only:
+    - main
+
+.deploy-template:
+  stage: deploy
+  image: docker:stable
+  variables:
+    DOCKER_HOST: tcp://${SERVER_IP}:2375
+  before_script:
+    - echo "${AND_DOCKER_REGISTRY_RW_PASS}" | docker login -u ${AND_REGESTRY_USER_RW} ${AND_DOCKER_REGISTRY_NAME} --password-stdin
+    - docker stop ${CI_PROJECT_NAME} || true
+    - docker rm -v -f ${CI_PROJECT_NAME} || true
+    - docker pull ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  script:
+    - docker run -d
+      --restart=on-failure:2
+      --name ${CI_PROJECT_NAME}
+      --env-file ${EUREKA_ENV}
+      --env "SERVER_IP=${SERVER_IP}"
+      --publish 8761:8761
+      --network my_care
+      ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  after_script:
+    - docker system prune -af --filter "label!=keep"
+  resource_group: ${CI_ENVIRONMENT_SLUG}
+
+deploy:dev:
+  extends: .deploy-template
+  environment:
+    name: dev
+  dependencies:
+    - docker:dev
+  only:
+    - develop
+
+deploy:main:
+  extends: .deploy-template
+  tags:
+    - prod-java-runner
+  environment:
+    name: prod
+  dependencies:
+    - docker:main
+  only:
+    - main
+  when: manual

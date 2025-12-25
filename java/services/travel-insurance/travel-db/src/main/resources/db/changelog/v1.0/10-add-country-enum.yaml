@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: add_country_enum
+      author: Aleksandr_Bratchin
+      changes:
+        - sqlFile:
+            path: ${CHANGELOG_DIR}/v1.0/sql/create-country-enum.sql

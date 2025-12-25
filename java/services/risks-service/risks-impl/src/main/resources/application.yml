@@ -1,0 +1,30 @@
+server:
+  port: ${SERVER_PORT}
+
+spring:
+  application:
+    name: ${APPLICATION_NAME}
+  datasource:
+    url: ${DATASOURCE_URL}
+    username: ${DATASOURCE_USERNAME}
+    password: ${DATASOURCE_PASSWORD}
+    driver-class-name: ${DATASOURCE_DRIVER}
+  liquibase:
+    enabled: ${MIGRATION_ENABLED}
+    change-log: ${CHANGELOG_DIR}/${CHANGELOG_FILE}
+    default-schema: ${DEFAULT_SCHEMA}
+    liquibase-schema: ${MIGRATION_SCHEMA}
+  jpa:
+    properties:
+      hibernate:
+        show_sql: ${SHOW_SQL}
+        format_sql: ${SHOW_SQL}
+        ddl-auto: none
+        default_schema: ${DEFAULT_SCHEMA}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://${SERVER_IP}:${EUREKA_PORT}/eureka
+  instance:
+    prefer-ip-address: true

@@ -1,0 +1,13 @@
+.container {
+  padding: 50px 0;
+}
+
+.title.title {
+  margin-bottom: 60px;
+}
+
+.wrapper {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 30px;
+}

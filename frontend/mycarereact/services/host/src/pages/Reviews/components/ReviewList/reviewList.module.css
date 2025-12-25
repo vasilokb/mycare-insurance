@@ -1,0 +1,13 @@
+.reviewBox {
+  /* сперва спросить можно ли править privateCabinetApp.scss, пока что костыль */
+  margin-bottom: 16px !important; 
+  padding-top: 16px !important;  
+  display: flex;
+  flex-direction: column;
+
+  gap: 30px;
+}
+
+.review__Pagination{
+  margin-bottom: 25px;
+}

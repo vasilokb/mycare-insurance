@@ -1,0 +1,24 @@
+CREATE TYPE employeerole AS ENUM(
+    'INSURANCE_SPECIALIST_IC',
+    'INSURANCE_SPECIALIST_CC',
+    'INSURANCE_CLAIM_SPECIALIST_IC',
+    'INSURANCE_CLAIM_SPECIALIST_CC',
+    'INSURANCE_MODERATOR',
+    'INSURANCE_MANAGER',
+    'OPERATIONS_SPECIALIST',
+    'CREDIT_MANAGER',
+    'VIP_CLIENT_MANAGER',
+    'SECURITY_AML_OFFICER',
+    'BANK_MANAGER',
+    'BANK_ADMINISTRATOR',
+    'MY_CARE_ADMIN');
+
+ALTER TABLE employees
+    ALTER COLUMN user_role TYPE text
+        USING user_role::text;
+
+ALTER TABLE employees
+    ALTER COLUMN user_role TYPE employeerole
+        USING user_role::employeerole;
+
+DROP TYPE userrole;

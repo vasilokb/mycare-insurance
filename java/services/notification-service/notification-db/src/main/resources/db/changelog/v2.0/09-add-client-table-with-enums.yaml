@@ -1,0 +1,107 @@
+databaseChangeLog:
+  - changeSet:
+      id: v2.0-add-enums-for-client-table
+      author: Aleksandr Zuev
+      comment: "Create ClientType, Gender, ClientStatus enums for clients table"
+      changes:
+        - sql:
+            sql: CREATE TYPE IF NOT EXISTS client_type AS ENUM ('INDIVIDUAL', 'REPRESENTATIVE_ADMIN', 'REPRESENTATIVE');
+        - sql:
+            sql: CREATE TYPE IF NOT EXISTS gender AS ENUM ('MALE', 'FEMALE');
+        - sql:
+            sql: CREATE TYPE IF NOT EXISTS client_status AS ENUM ('ACTIVE', 'INACTIVE', 'BLOCKED', 'EXPIRED');
+      rollback:
+        - sql:
+            sql: DROP TYPE IF EXISTS client_status;
+        - sql:
+            sql: DROP TYPE IF EXISTS gender;
+        - sql:
+            sql: DROP TYPE IF EXISTS client_type;
+
+  - changeSet:
+      id: v2.0-add-client-table
+      author: Aleksandr Zuev
+      comment: "Create client table"
+      changes:
+        - createTable:
+            tableName: clients
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_clients
+
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uc_clients_email
+
+              - column:
+                  name: phone
+                  type: VARCHAR(17)
+                  constraints:
+                    nullable: false
+                    unique: true
+                    uniqueConstraintName: uc_clients_phone
+
+              - column:
+                  name: client_type
+                  type: client_type
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: first_name
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: last_name
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: middle_name
+                  type: VARCHAR(40)
+
+              - column:
+                  name: gender
+                  type: gender
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: birth_date
+                  type: DATE
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: status
+                  type: client_status
+                  constraints:
+                    nullable: false
+
+      rollback:
+        - dropTable:
+            tableName: clients

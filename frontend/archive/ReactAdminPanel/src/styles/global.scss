@@ -1,0 +1,123 @@
+* {
+	padding: 0;
+	margin: 0;
+	border: none;
+	font-family: Lora, serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+  transition: background-color 0.2s;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+a:hover  {
+    text-decoration: none;
+}
+
+aside, nav, footer, header, section, main {
+	display: block;
+}
+
+h1, h2, h3, h4, h5, h6, p {
+    font-size: inherit;
+	font-weight: inherit;
+}
+
+ul, ul li {
+	list-style: none;
+  margin-left: 20px;
+}
+
+ol, ol li {
+	list-style: none;
+  margin-left: 20px;
+}
+
+img {
+	vertical-align: top;
+}
+
+
+address {
+  font-style: normal;
+}
+
+input, textarea, button, select {
+	font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    background-color: transparent;
+}
+
+input::-ms-clear {
+	display: none;
+}
+
+button, input[type="submit"] {
+    display: inline-block;
+    box-shadow: none;
+    background-color: transparent;
+    background: none;
+    cursor: pointer;
+}
+
+input:focus, input:active,
+button:focus, button:active {
+    outline: none;
+}
+
+button::-moz-focus-inner {
+	padding: 0;
+	border: 0;
+}
+
+label {
+	cursor: pointer;
+}
+
+legend {
+	display: block;
+}
+
+
+button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+a {
+  text-decoration: none;
+}
+
+* {
+  font-family: "Open Sans", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+}
+
+:root {
+  --color-primary: #ba68c8;
+  --color-primary-dark: #9c27b0;
+  --text-color: rgb(59, 59, 59);
+  --color-secondary: #42a5f5;
+  --color-secondary-dark: #1976d2;
+  --bg-default: #ebe8ee;
+  --bg-paper: #f0f0f8; 
+}
+
+// var(--color-primary)
+
+
+strong {
+  font-weight: bold;
+}
+
+.bold {
+  font-weight: bold;
+}

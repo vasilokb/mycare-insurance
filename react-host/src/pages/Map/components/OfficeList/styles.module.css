@@ -1,0 +1,19 @@
+.container {
+  position: relative;
+  border-top-left-radius: 20px;
+  border-bottom-left-radius: 20px;
+}
+
+.header {
+  width: 100%;
+  padding: 10px;
+  position: sticky;
+  top: 0 ;
+  border-top-left-radius: 20px;
+}
+
+.main {
+  /* margin: 20px 0; */
+  overflow: auto;
+  height: 91.5%;
+}

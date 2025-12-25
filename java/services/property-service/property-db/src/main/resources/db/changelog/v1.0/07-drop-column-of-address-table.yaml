@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: drop_column_of_address_table
+      author: Pavel_Zhykhar
+      changes:
+        - dropColumn:
+            tableName: address
+            columnName: property_type
+        - dropColumn:
+            tableName: address
+            columnName: apartment_property_id
+        - dropColumn:
+            tableName: address
+            columnName: house_property_id
+        - dropColumn:
+            tableName: address
+            columnName: building_property_id
+        - dropColumn:
+            tableName: address
+            columnName: commercial_property_id

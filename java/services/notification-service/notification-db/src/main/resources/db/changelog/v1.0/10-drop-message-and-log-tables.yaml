@@ -1,0 +1,19 @@
+
+databaseChangeLog:
+  - changeSet:
+      id: drop-message-queue-table
+      author: Mikhail Ermakov
+      changes:
+        - dropTable:
+            schemaName: notification_service
+            tableName: message_queue
+            cascadeConstraints: true
+
+  - changeSet:
+      id: drop-log-table
+      author: Mikhail Ermakov
+      changes:
+        - dropTable:
+            schemaName: notification_service
+            tableName: log
+            cascadeConstraints: true

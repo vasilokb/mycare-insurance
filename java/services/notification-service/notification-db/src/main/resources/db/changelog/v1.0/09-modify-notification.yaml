@@ -1,0 +1,81 @@
+databaseChangeLog:
+  - changeSet:
+      id: rename-notification-to-notifications
+      author: Mikhail Ermakov
+      changes:
+        - renameTable:
+            oldTableName: notification
+            newTableName: notifications
+
+  - changeSet:
+      id: modify-notifications-table-structure
+      author: Mikhail Ermakov
+      changes:
+        - renameColumn:
+            tableName: notifications
+            oldColumnName: notification_id
+            newColumnName: id
+            columnDataType: uuid
+        - addColumn:
+            tableName: notifications
+            columns:
+              - column:
+                  name: client_notification_id
+                  type: uuid
+              - column:
+                  name: employee_notification_id
+                  type: uuid
+              - column:
+                  name: sub_type
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: content
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sent_at
+                  type: timestamp
+        - renameColumn:
+            tableName: notifications
+            oldColumnName: scheduled_time
+            newColumnName: scheduled_at
+            columnDataType: timestamp
+        - renameColumn:
+            tableName: notifications
+            oldColumnName: notification_timestamp
+            newColumnName: sent_at
+            columnDataType: timestamp
+        - dropColumn:
+            tableName: notifications
+            columnName: individual_id
+        - dropColumn:
+            tableName: notifications
+            columnName: priority
+        - dropColumn:
+            tableName: notifications
+            columnName: email
+        - dropForeignKeyConstraint:
+            baseTableName: notifications
+            constraintName: fk_notification_template_id
+        - dropCheckConstraint:
+            tableName: notifications
+            constraintName: chk_notification_priority_range
+
+  - changeSet:
+      id: add-new-foreign-key-constraints
+      author: Mikhail Ermakov
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: notifications
+            baseColumnNames: template_id
+            referencedTableName: templates
+            referencedColumnNames: id
+            constraintName: fk_notifications_template_id

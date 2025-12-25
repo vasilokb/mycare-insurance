@@ -1,0 +1,33 @@
+.questions {
+  margin-top: 30px;
+  padding: 20px 0;
+}
+
+.accordion.accordion {
+  margin-top: 10px;
+  border: none;
+
+  &::before {
+    height: 0;
+  }
+}
+
+.list {
+  margin-left: 20px;
+}
+
+.listElement {
+  position: relative;
+  margin-bottom: 10px;
+
+  &::before {
+    position: absolute;
+    top: 10px;
+    left: -15px;
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: rgb(169, 48, 182);
+  }
+} 

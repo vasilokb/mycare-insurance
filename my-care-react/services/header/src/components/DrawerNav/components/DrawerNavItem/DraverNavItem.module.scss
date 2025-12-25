@@ -1,0 +1,59 @@
+.dropdownBtn {
+  min-height: 48px;
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  padding-left: 14px;
+  padding-right: 14px;
+  font-size: 18px;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.activeBtn {
+  background-color: rgb(174 174 174 / 47.7%);
+}
+
+
+.dropdown {
+  position: relative;
+  width: 100%;
+}
+
+.dropdownContent {
+  z-index: 100;
+  position: absolute;
+  background-color: white;
+  color: black;
+  top: 0;
+  left: 300px;
+  opacity: 0;
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.3s, opacity 0.6s;
+  box-shadow: 0 2px 5px 1px rgb(41 63 80 / 9%); 
+}
+
+.activeMenu {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+.link {
+  padding: 10px 25px;
+  display: block;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+
+@media (max-width: 600px) {
+  .dropdownContent {
+    top: 48px;
+    left: 0;
+    min-width: 100%;
+  }
+
+}
+

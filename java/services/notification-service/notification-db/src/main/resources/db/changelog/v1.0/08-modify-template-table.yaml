@@ -1,0 +1,56 @@
+databaseChangeLog:
+  - changeSet:
+      id: rename-template-to-templates
+      author: Mikhail Ermakov
+      changes:
+        - renameTable:
+            oldTableName: template
+            newTableName: templates
+
+  - changeSet:
+      id: modify-templates-table-columns
+      author: Mikhail Ermakov
+      changes:
+        - renameColumn:
+            tableName: templates
+            oldColumnName: template_id
+            newColumnName: id
+            columnDataType: uuid
+        - addColumn:
+            tableName: templates
+            columns:
+              - column:
+                  name: name
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+        - addColumn:
+            tableName: templates
+            columns:
+              - column:
+                  name: status
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+                  defaultValue: 'ACTIVE'
+        - addColumn:
+            tableName: templates
+            columns:
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+                  defaultValueComputed: "CURRENT_TIMESTAMP"
+        - addColumn:
+            tableName: templates
+            columns:
+              - column:
+                  name: updated_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+                  defaultValueComputed: "CURRENT_TIMESTAMP"
+        - dropColumn:
+            tableName: templates
+            columnName: type

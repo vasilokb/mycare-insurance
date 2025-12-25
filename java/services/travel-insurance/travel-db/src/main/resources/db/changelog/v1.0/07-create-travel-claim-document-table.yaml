@@ -1,0 +1,43 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_travel_claim_document_table
+      author: Aleksandr_Bratchin
+      changes:
+        - sqlFile:
+            path: ${CHANGELOG_DIR}/v1.0/sql/create-document-type-enum.sql
+
+        - createTable:
+            tableName: travel_claim_document
+            columns:
+              - column:
+                  name: document_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: claim_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_travel_claim_document_claim
+                    references: travel_claim(travel_claim_id)
+              - column:
+                  name: document_type
+                  type: DocumentType
+                  constraints:
+                    nullable: false
+              - column:
+                  name: document_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: document_url
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: upload_date
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false

@@ -1,0 +1,54 @@
+stages:
+  - deploy
+#re-run
+.deploy-template:
+  stage: deploy
+  image: docker:latest
+  tags:
+    - ins-k8s-runner
+  script:
+    - docker pull elasticsearch:8.18.2
+    - docker pull logstash:8.18.2
+    - docker pull kibana:8.18.2
+    - docker pull elastic/filebeat:8.18.2
+    - cd "$CI_PROJECT_DIR"
+    - docker compose -f docker-compose.yml down || true
+    - docker compose -f docker-compose.yml up --force-recreate -d
+    - chmod go-w ./filebeat/filebeat.yml
+    - docker cp ./filebeat/filebeat.yml filebeat:/usr/share/filebeat/filebeat.yml
+    - docker cp ./kibana/kibana.yml kibana:/usr/share/kibana/config/kibana.yml
+    - docker cp ./logstash/logstash.conf logstash:/usr/share/logstash/pipeline/logstash.conf
+    - docker cp ./logstash/logstash.yml logstash:/usr/share/logstash/config/logstash.yml
+    - docker exec logstash mkdir -p /usr/share/logstash/geoip
+    - docker cp ./logstash/GeoLite2-City.mmdb logstash:/usr/share/logstash/geoip/GeoLite2-City.mmdb
+  after_script:
+    - docker system prune -f --filter "label!=keep"
+  dependencies: []
+  resource_group: ${CI_ENVIRONMENT_SLUG}
+
+Deploy:dev:
+  extends: .deploy-template
+  variables:
+    DOCKER_HOST: tcp://172.17.1.36:2375
+  environment:
+    name: dev
+  only:
+    - develop
+
+# Deploy:test:
+#   extends: .deploy-template
+#   variables:
+#     DOCKER_HOST: tcp://172.17.1.83:2375
+#   environment:
+#     name: test
+#   only:
+#     - release
+
+# Deploy:prod:
+#   extends: .deploy-template
+#   variables:
+#     DOCKER_HOST: tcp://172.17.1.61:2375
+#   environment:
+#     name: prod
+#   only:
+#     - main

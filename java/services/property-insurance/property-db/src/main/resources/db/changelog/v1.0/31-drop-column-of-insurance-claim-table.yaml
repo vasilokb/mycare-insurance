@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: drop_column_of_property_insurance_table
+      author: Artsiom_Karpuk
+      changes:
+        - dropForeignKeyConstraint:
+            baseTableName: insurance_claim
+            constraintName: fk_property_insurance
+        - dropColumn:
+            tableName: insurance_claim
+            columnName: property_insurance_id
+
+

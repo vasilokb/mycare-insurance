@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "outDir": "./build/",
+    "baseUrl": ".",
+    "paths": {
+      "*": ["./src/*"],
+    },
+    "rootDirs": [
+      "src",
+      "__jest__"
+    ],
+    "noImplicitAny": true,
+    "module": "ESNext",
+    "target": "es5",
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    // "paths": {
+    //   "auth/*": ["./authorization/src/router/routerConfig.tsx"]
+    // }
+  },
+  "exclude": [
+    "./node_modules",
+    "./build"
+  ],
+  "ts-node": {
+    "compilerOptions": {
+      "module": "CommonJS",
+    },
+  },
+}

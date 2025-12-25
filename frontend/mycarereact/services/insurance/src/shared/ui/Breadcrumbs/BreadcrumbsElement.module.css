@@ -1,0 +1,29 @@
+.link, .text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-style: italic;
+  text-decoration: none;
+  padding: 0px 5px;
+  border-radius: 5px;
+}
+
+.link:hover {
+  background-color: rgba(158, 158, 158, 0.334);
+}
+
+.breadcrumbsWrapperCorporate {
+  width: 100%;
+  padding: 0 30px;
+  padding-top: 30px;
+  margin-bottom: 50px;
+}
+
+.breadcrumbsWrapperCorporate.breadcrumbsWrapperCorporate > li {
+  margin: 0;
+}
+
+.breadcrumbs.breadcrumbs > ol > li {
+  margin-left: 5px;
+  margin-right: 5px;
+}

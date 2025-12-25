@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "$id": "http://example.com/example.json",
+  "type": "object",
+  "default": {},
+  "title": "Root Schema",
+  "required": [
+    "autoInsuranceId"
+  ],
+  "properties": {
+    "autoInsuranceId": {
+      "type": "string",
+      "default": "",
+      "title": "The autoInsuranceId Schema",
+      "examples": [
+        "64e121a9-4cf7-4117-8944-467b69c3c65e"
+      ]
+    }
+  },
+  "examples": [{
+    "autoInsuranceId": "64e121a9-4cf7-4117-8944-467b69c3c65e"
+  }]
+}

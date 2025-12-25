@@ -1,0 +1,75 @@
+.header {
+  box-shadow: none;
+}
+
+.appBar.appBar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.headerWrapper {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  margin: 0 auto;
+}
+
+.telLink {
+  text-decoration: none;
+  font-size: 18px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  transition: text-shadow 0.2s;
+
+  &:hover {
+    text-shadow: 1px 0 10px rgb(233 67 251 / 90%);
+  }
+}
+
+.materialLink.materialLink {
+  text-decoration: none;
+}
+
+.logoWrapper {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-grow: 1;
+  font-size: 20px;
+  font-weight: 300;
+}
+
+.logo {
+  width: 70px;
+  min-height: 80px;
+  border: 0;
+  transition: transform 2s;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+}
+
+.buttonLink.buttonLink {
+  margin: 0 5px;
+}
+
+@media (min-width: 600px) {
+  .buttonLink.buttonLink {
+    margin: 0 10px;
+  } 
+}
+
+@media (min-width: 1200px) {
+  .headerWrapper {
+    width: 100%;
+    max-width: 1400px;
+  }
+}
+

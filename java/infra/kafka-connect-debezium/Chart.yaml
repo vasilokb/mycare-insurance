@@ -1,0 +1,6 @@
+apiVersion: v2
+name: kafka-connect-debezium
+description: Kafka Connect with Debezium for CDC
+type: application
+version: 1.0.0
+appVersion: "2.7.3"

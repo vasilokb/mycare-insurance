@@ -1,0 +1,32 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-notification-delivery-logs
+      author: Mikhail Ermakov
+      changes:
+        - createTable:
+            tableName: notification_delivery_logs
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: notification_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: channel_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sent_at
+                  type: timestamptz

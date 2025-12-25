@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: add_individual_id_index
+      author: Pavel_Zhykhar
+
+      changes:
+        - createIndex:
+            tableName: property_insurance
+            columns:
+              - column:
+                  name: individual_id
+            indexName: idx_individual_id

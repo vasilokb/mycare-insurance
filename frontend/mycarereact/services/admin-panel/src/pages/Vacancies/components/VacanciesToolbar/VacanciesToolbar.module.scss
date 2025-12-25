@@ -1,0 +1,23 @@
+.toolbarContainer {
+  display: flex;
+  background-color: var(--background-paper);
+  border-radius: 1px;
+  margin-bottom: 3px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.controlsGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2;
+  align-items: center;
+}
+
+.addButton {
+  min-width: fit-content;
+}
+
+.formControl {
+  min-width: 150px;
+}

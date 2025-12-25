@@ -1,0 +1,22 @@
+{
+  "name": "my-care-react",
+  "version": "1.0.0",
+  "workspaces": [
+    "packages/*",
+    "services/*"
+  ],
+  "scripts": {
+    "start:auth": "npm run start --w auth",
+    "start:host": "npm run start --w host",
+    "start:header": "npm run start --w header",
+    "start:cabinet": "npm run start --w private-cabinet",
+    "start:insurance": "npm run start --w insurance",
+    "start:corp-insurance": "npm run start --w corporate-insurance",
+    "start:admin": "npm run start --w admin-panel",
+    "start": "concurrently \"npm run start:header\" \"npm run start:cabinet\"  \"npm run start:admin\" \"npm run start:corp-insurance\" \"npm run start:insurance\" \"npm run start:auth\" \"npm run start:host\"",
+    "build": "concurrently \"npm run build -w header\" \"npm run build -w private-cabinet\"  \"npm run build -w admin-panel\" \"npm run build -w corporate-insurance\" \"npm run build -w insurance\" \"npm run build -w auth\" \"npm run build -w host\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

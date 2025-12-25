@@ -1,0 +1,29 @@
+.ui-breadcrumbs-link, .ui-breadcrumbs-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-style: italic;
+  text-decoration: none;
+  padding: 2px 6px;
+  border-radius: 8px;
+  transition: all linear 0.25s;
+}
+
+.ui-breadcrumbs-link:hover {
+    background-color: rgba(170, 168, 168, 0.208);
+}
+
+.ui-breadcrumbs-Wrapper{
+  width: 100%;
+  margin-left: 30px;
+  margin-bottom: 50px;
+}
+
+.ui-breadcrumbs-breadcrumbs ol li {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.ui-breadcrumbs-breadcrumbs {
+  align-self: flex-start;
+}

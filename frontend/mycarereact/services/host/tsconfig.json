@@ -1,0 +1,27 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./build/",
+    "esModuleInterop": true,
+    "baseUrl": "./src",
+    "target":"es2022",
+    "paths": {
+      "*": ["./*"],
+      "ymaps3": [
+        "../../../node_modules/@yandex/ymaps3-types"
+      ]
+    },
+    "typeRoots": [
+      "./node_modules/@types",
+      "./node_modules/@yandex/ymaps3-types"
+    ],
+    "rootDirs": [
+      "./src",
+      "__jest__"
+    ],
+  },
+  "exclude": [
+    "./node_modules",
+    "./build"
+  ]
+}

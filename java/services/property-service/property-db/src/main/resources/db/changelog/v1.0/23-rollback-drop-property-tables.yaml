@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: drop_property_tables
+      author: Alexandr_Vasilev
+      changes:
+        - dropTable:
+            tableName: commercial_property
+        - dropTable:
+            tableName: property_type
+        - dropTable:
+            tableName: house_property
+        - dropTable:
+            tableName: apartment_property
+        - dropTable:
+            tableName: building_property

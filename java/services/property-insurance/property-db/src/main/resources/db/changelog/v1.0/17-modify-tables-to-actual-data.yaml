@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: modify_tables_to_actual_data
+      author: Pavel_Zhykhar
+      changes:
+        - renameTable:
+            oldTableName: insurance_claims
+            newTableName: insurance_claim
+        - renameTable:
+            oldTableName: claim_documents
+            newTableName: claim_document
+        - dropColumn:
+            tableName: insurance_claim
+            columnName: claim_status
+        - dropColumn:
+            tableName: claim_document
+            columnName: document_content
+        - addColumn:
+            tableName: insurance_claim
+            columns:
+              - column:
+                  name: claim_status
+                  type: InsuranceStatus
+                  constraints:
+                    nullable: false
+        - addColumn:
+            tableName: claim_document
+            columns:
+              - column:
+                  name: document_url
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false

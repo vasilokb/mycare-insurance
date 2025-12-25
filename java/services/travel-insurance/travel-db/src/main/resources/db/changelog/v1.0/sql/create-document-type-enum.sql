@@ -1,0 +1,1 @@
+CREATE TYPE travel_service.DocumentType AS ENUM ('PHOTOGRAPH', 'INSPECTION_REPORT', 'OTHER');

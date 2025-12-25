@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-svc-minio-nodeport
+  namespace: {{ .Values.Network.namespace }}
+  labels:
+    app: {{ .Release.Name }}-minio
+spec:
+  type: {{ .Values.Network.typeNode }}
+  selector:
+    app: {{ .Release.Name }}-minio
+  ports:
+    - name: api
+      protocol: {{ .Values.Network.protocol }}
+      port: {{ .Values.Network.Minio.portApi }}
+      targetPort: {{ .Values.Network.Minio.portApi }}
+      nodePort: {{ .Values.Network.Minio.nodePortApi }}
+    - name: console
+      protocol: {{ .Values.Network.protocol }}
+      port: {{ .Values.Network.Minio.portConsole }}
+      targetPort: {{ .Values.Network.Minio.portConsole }}
+      nodePort: {{ .Values.Network.Minio.nodePortConsole }}

@@ -1,0 +1,1 @@
+CREATE TYPE travel_service.ClaimStatus AS ENUM ('PENDING', 'APPROVED', 'CANCELLED', 'REJECTED');

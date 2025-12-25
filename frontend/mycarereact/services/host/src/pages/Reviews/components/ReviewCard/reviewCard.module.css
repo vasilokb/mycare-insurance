@@ -1,0 +1,29 @@
+.reviewCard{
+  position: relative; 
+  transition: transform 0.3s ease, box-shadow 0.3s ease; 
+}
+
+.reviewCard:hover{
+  transform: translate(4px, 4px); 
+  border-radius: 5px;
+  box-shadow: -5px -5px 15px rgba(0, 0, 0, 0.1); 
+}
+
+.reviewCard__text {
+   display: flex;
+   padding-left: 5px;
+   line-clamp: 1;
+   box-orient:vertical;
+   overflow: hidden;
+   max-height: 1.2em; 
+   transition: max-height 1s cubic-bezier(0.25, 0.1, 0.25, 1);
+   line-height: 1.2; 
+}
+
+.reviewCard:hover .reviewCard__text {
+    line-clamp: unset;
+    max-height: 150px;
+}
+
+
+

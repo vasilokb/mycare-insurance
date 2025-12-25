@@ -1,0 +1,10 @@
+.liquibase-template:
+  image: docker:stable
+  script:
+    - docker run -d --rm --name liquibase
+      -v ${VOLUME_CHANGELOG}:/liquibase/db/changelog
+      liquibase/liquibase:latest
+      --changeLogFile=/db/changelog/changelog-master.yml
+      --url=${POSTGRES_HOST}
+      --username=${POSTGRES_USER}
+      --password=${POSTGRES_PASSWORD} update

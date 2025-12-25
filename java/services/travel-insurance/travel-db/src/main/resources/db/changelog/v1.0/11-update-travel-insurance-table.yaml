@@ -1,0 +1,83 @@
+databaseChangeLog:
+  - changeSet:
+      id: update_travel_insurance_table
+      author: Aleksandr_Bratchin
+      changes:
+        - dropColumn:
+            columnName: parent_travel_insurance_id
+            tableName: travel_insurance
+        - dropColumn:
+            columnName: travel_insured_people_id
+            tableName: travel_insurance
+        - dropColumn:
+            columnName: tariff
+            tableName: travel_insurance
+        - sqlFile:
+            path: ${CHANGELOG_DIR}/v1.0/sql/create-instalment-enum.sql
+        - addColumn:
+            tableName: travel_insurance
+            columns:
+              - column:
+                  name: instalment
+                  type: Instalment
+                  constraints:
+                    nullable: false
+        - addColumn:
+            tableName: travel_insurance
+            columns:
+              - column:
+                  name: car_program_id
+                  type: UUID
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_travel_insurance_car_program
+                    references: car_program(car_program_id)
+        - addColumn:
+            tableName: travel_insurance
+            columns:
+              - column:
+                  name: travel_program_id
+                  type: UUID
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_travel_insurance_travel_program
+                    references: travel_program(travel_program_id)
+        - addColumn:
+            tableName: travel_insurance
+            columns:
+              - column:
+                  name: options_pack_id
+                  type: UUID
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_travel_insurance_options_pack
+                    references: options(options_pack_id)
+        - addColumn:
+            tableName: travel_insurance
+            columns:
+              - column:
+                  name: country
+                  type: Country
+        - dropColumn:
+            columnName: visit_country
+            tableName: travel_insurance
+        - sqlFile:
+            path: ${CHANGELOG_DIR}/v1.0/sql/add-constraint-to-travel-insurance.sql
+        - dropNotNullConstraint:
+            tableName: travel_insurance
+            columnName: address_id
+        - dropNotNullConstraint:
+            tableName: travel_insurance
+            columnName: rejection_report
+        - dropNotNullConstraint:
+            tableName: travel_insurance
+            columnName: is_deleted
+        - dropNotNullConstraint:
+            tableName: travel_insurance
+            columnName: sum_insured
+        - dropNotNullConstraint:
+            tableName: travel_insurance
+            columnName: sport
+        - addNotNullConstraint:
+            tableName: travel_insurance
+            columnName: country

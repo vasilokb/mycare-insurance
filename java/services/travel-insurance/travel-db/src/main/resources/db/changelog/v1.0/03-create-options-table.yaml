@@ -1,0 +1,38 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_options_table
+      author: Aleksandr_Bratchin
+      changes:
+        - createTable:
+            tableName: options
+            columns:
+              - column:
+                  name: options_pack_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: cancellation
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: accident
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: personal_item
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: apartment
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: pregnancy_complication
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false

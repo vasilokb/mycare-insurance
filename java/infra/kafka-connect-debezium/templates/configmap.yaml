@@ -1,0 +1,27 @@
+{{- if .Values.connectors.postgres.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Chart.Name }}-postgres-connector
+data:
+  postgres-connector.json: |
+    {
+      "name": "postgres-connector",
+      "config": {
+        "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+        "database.hostname": {{ .Values.connectors.postgres.hostname | quote }},
+        "database.port": {{ .Values.connectors.postgres.port | quote }},
+        "database.user": {{ .Values.connectors.postgres.user | quote }},
+        "database.password": {{ .Values.connectors.postgres.password | quote }},
+        "database.dbname": {{ .Values.connectors.postgres.database | quote }},
+        "database.server.name": {{ .Values.connectors.postgres.serverName | quote }},
+        "plugin.name": "pgoutput",
+        "slot.name": "debezium_slot",
+        "publication.name": "dbz_publication",
+        "snapshot.mode": "initial",
+        "transforms": "unwrap",
+        "transforms.unwrap.type": "io.debezium.transforms.ExtractNewRecordState",
+        "transforms.unwrap.drop.tombstones": "false"
+      }
+    }
+{{- end }}

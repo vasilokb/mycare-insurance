@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-uuid-generation-for-phone-authority-address
+      author: Egor Chagorov
+      changes:
+        - sqlFile:
+            path: db/changelog/v1.0/sql/db-changes-add-functions.sql

@@ -1,0 +1,134 @@
+
+services:
+  grafana:
+    container_name: grafana
+    image: grafana/grafana:latest
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_INSTANCE_NAME=Develop
+    volumes:
+      - grafana-data:/var/lib/grafana
+     # - /home/devops/my_care/grafana/grafana:/etc/grafana/provisioning/datasources
+    ports:
+      - "3000:3000"
+    networks:
+      - my_care
+    restart: always
+    depends_on:
+      - loki
+
+  prometheus:
+    container_name: prometheus
+    image: custom-prometheus:latest
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/etc/prometheus/console_libraries'
+      - '--web.console.templates=/etc/prometheus/consoles'
+      - '--storage.tsdb.retention.time=2d'
+      - '--web.enable-lifecycle'
+    volumes:
+     # - /home/devops/my_care/grafana/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - my_care
+    restart: always
+    depends_on:
+      - grafana
+
+  loki:
+    container_name: loki
+    image: custom-loki:latest
+    #image: grafana/loki:3.0.0
+    command: 
+      - "--config.file=/etc/loki/loki.yml"
+      - "--config.expand-env=true"
+    ports:
+      - "3100:3100"
+    networks:
+      - my_care
+    restart: always
+
+  node_exporter:
+    container_name: node_exporter
+    image: prom/node-exporter:latest
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+    #  - '--collector.filesystem.mount-points-exclude'
+    #  - '--collector.filesystem.ignored-mount-points=${IGNORED_MOUNT_POINTS}'
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    ports:
+      - "9400:9100"
+    networks:
+      - my_care
+    restart: always
+
+  promtail:
+    container_name: promtail
+    image: custom-promtail:latest
+    environment:
+      HOST_NAME: ${HOST_NAME}
+      LOKI_IP: ${LOKI_IP}
+    command:
+      - '--config.file=/etc/promtail/promtail.yml'
+      - '--config.expand-env=true'
+    volumes:
+     # - /home/devops/my_care/grafana/promtail/promtail.yaml:/etc/promtail/promtail.yml
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/log:/var/log
+    restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 500M
+    networks:
+      - my_care 
+
+
+
+  alertmanager:
+    image: custom-alertmanager:latest
+    container_name: alertmanager
+    volumes:
+      - alertmanager-data:/alertmanager
+    command: 
+      - '--config.file=/etc/alertmanager/alertmanager.yml'
+    ports:
+      - '9095:9093'
+    networks:
+      - my_care
+    restart: always
+
+
+  adapter:
+    image: custom-adapter:latest
+    container_name: adapter
+    environment:
+      - MATTERMOST_WEBHOOK_URL=${WEBHOOK_URL}
+    ports:
+      - 8090:9997
+    networks:
+      - my_care
+    restart: always
+    
+
+
+
+volumes:
+  grafana-data:
+    external: true
+  prometheus-data:
+    external: true
+  alertmanager-data:
+
+networks:
+  my_care:
+    external: true

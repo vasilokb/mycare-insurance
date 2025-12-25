@@ -1,0 +1,37 @@
+databaseChangeLog:
+  - changeSet:
+      id: v2.0-drop-old-task-index
+      author: Ivan Sergienko
+      comment: "Removing the composite index as it doesn't cover PENDING and PROCESSING"
+      changes:
+        - dropIndex:
+            indexName: idx_notification_tasks_status_retry
+            schemaName: notification_service
+            tableName: notification_tasks
+      preConditions:
+        - onFail: MARK_RAN
+        - indexExists:
+            indexName: idx_notification_tasks_status_retry
+            tableName: notification_tasks
+            schemaName: notification_service
+
+  - changeSet:
+      id: v2.0-create-partial-task-indexes
+      author: Ivan Sergienko
+      comment: "Adds 3 partial indexes to perfectly match findAndLockPendingTasks"
+      changes:
+        - sql:
+            sql: |
+              CREATE INDEX idx_tasks_pending
+              ON notification_service.notification_tasks (created_at ASC)
+              WHERE status = 'PENDING';
+        - sql:
+            sql: |
+              CREATE INDEX idx_tasks_retry
+              ON notification_service.notification_tasks (next_retry_at ASC)
+              WHERE status = 'RETRY';
+        - sql:
+            sql: |
+              CREATE INDEX idx_tasks_zombie
+              ON notification_service.notification_tasks (processing_started_at ASC)
+              WHERE status = 'PROCESSING';

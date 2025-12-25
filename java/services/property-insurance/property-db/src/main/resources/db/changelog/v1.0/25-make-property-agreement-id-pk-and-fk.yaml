@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: make-property-agreement-id-pk-and-fk
+      author: Alexandr_Vasilev
+      changes:
+        - addColumn:
+            tableName: insurance_claim
+            columns:
+              - column:
+                  name: property_agreement_id
+                  type: uuid
+                  constraints:
+                    nullable: false

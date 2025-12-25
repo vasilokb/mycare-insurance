@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: init_db_schema_sql
+      author: Victor_Vityushov
+      changes:
+        - sqlFile:
+            path: ${CHANGELOG_DIR}/v1.0/sql/init-db-schema-sql.sql

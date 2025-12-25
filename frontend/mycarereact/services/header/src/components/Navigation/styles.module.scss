@@ -1,0 +1,62 @@
+.link {
+  color: rgb(235 234 227);
+  min-height: 48px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-left: 14px;
+  padding-right: 14px;
+  font-size: 18px;
+  transition: color 0.2s, background-color 0.2s;
+
+  &:hover {
+    background-color: rgb(92 3 100);
+  } 
+}
+
+.activeLink {
+  background-color: rgb(80 8 86);
+}
+
+.navigation {
+  color: white;
+}
+
+.tabLabel {
+  color: black;
+}
+
+.logo {
+  width: 140px;
+  min-height: 55px;
+  border: 0;
+  transition: transform 2s;
+
+  &:hover {
+    transform: scale(1.1);
+  }
+}
+
+.menuButton {
+  margin-right: auto;
+}
+
+.appBar.appBar {
+  position: relative;
+  border-radius: 10px;
+  margin-left: 20px;
+  margin-right: 20px;
+  height: 48px;
+  max-width: 1200px;
+  flex-grow: 1;
+  background: rgb(141 46 153);
+  background: linear-gradient(185deg, rgba(141 46 153) 0%, rgba(93 34 115) 100%);
+}
+
+.navIcon {
+  margin-right: 10px;
+  color: rgb(235 234 227);
+
+}
+
+

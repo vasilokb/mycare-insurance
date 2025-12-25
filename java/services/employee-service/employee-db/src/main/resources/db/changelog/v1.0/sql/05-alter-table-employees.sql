@@ -1,0 +1,5 @@
+ALTER TABLE employees
+    ADD COLUMN work_email VARCHAR(255) DEFAULT '' NOT NULL;
+
+ALTER TABLE employees
+    ALTER COLUMN work_email DROP DEFAULT;

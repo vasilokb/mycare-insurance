@@ -1,0 +1,66 @@
+image: docker:20.10.16
+
+services:
+  - docker:dind
+
+variables:
+  DOCKER_HOST: tcp://172.17.1.36:2375
+  REDIS_CONTAINER_NAME: redis
+
+before_script:
+  - docker info  # make sure Docker is accessible
+
+stages:
+  - cleanup
+
+cleanup_redis:
+  stage: cleanup
+  script:
+    - echo "Stopping and removing Redis container..."
+    - docker stop $REDIS_CONTAINER_NAME || echo "Container not running"
+    - docker rm $REDIS_CONTAINER_NAME || echo "Container not found"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+
+# stages:
+#   - deploy
+
+# .deploy-template:
+#   stage: deploy
+#   image: docker:latest
+#   tags:
+#    - runner-free
+#   script:
+#     - docker compose -f docker-compose.yml down || true
+#     - docker compose -f docker-compose.yml up --force-recreate -d
+#   after_script:
+#     - docker system prune -f --filter "label!=keep"
+#   dependencies: []
+#   resource_group: ${CI_ENVIRONMENT_SLUG}
+
+# Deploy:dev:
+#   extends: .deploy-template
+#   variables:
+#     DOCKER_HOST: tcp://172.17.1.36:2375
+#   environment:
+#     name: dev
+#   only:
+#     - develop
+
+# Deploy:test:
+#   extends: .deploy-template
+#   variables:
+#     DOCKER_HOST: tcp://172.17.1.83:2375
+#   environment:
+#     name: test
+#   only:
+#     - release
+
+# Deploy:prod:
+#   extends: .deploy-template
+#   variables:
+#     DOCKER_HOST: tcp://172.17.1.61:2375
+#   environment:
+#     name: prod
+#   only:
+#     - main

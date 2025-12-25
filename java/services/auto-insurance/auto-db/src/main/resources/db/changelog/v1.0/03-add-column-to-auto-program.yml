@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-column-to-auto-program
+      author: Artyom Karpuk
+      changes:
+        - addColumn:
+            tableName: auto_program
+            columns:
+              - column:
+                  name: responsibility
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+

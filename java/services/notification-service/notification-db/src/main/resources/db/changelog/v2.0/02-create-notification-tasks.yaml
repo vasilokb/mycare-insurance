@@ -1,0 +1,113 @@
+databaseChangeLog:
+  - changeSet:
+      id: v2.0-create-notification-tasks
+      author: Ivan Sergienko
+      changes:
+        - createTable:
+            tableName: notification_tasks
+            schemaName: notification_service
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: original_event_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: event_type
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: event_payload
+                  type: jsonb
+                  constraints:
+                    nullable: false
+              - column:
+                  name: headers
+                  type: jsonb
+              - column:
+                  name: client_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: aggregate_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: aggregate_type
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(50)
+                  defaultValue: "PENDING"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: retry_count
+                  type: int
+                  defaultValueNumeric: "0"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: next_retry_at
+                  type: timestamptz
+              - column:
+                  name: last_error
+                  type: text
+              - column:
+                  name: processing_started_at
+                  type: timestamptz
+              - column:
+                  name: completed_at
+                  type: timestamptz
+              - column:
+                  name: error_at
+                  type: timestamptz
+              - column:
+                  name: version
+                  type: int
+                  defaultValueNumeric: "0"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+
+        - addUniqueConstraint:
+            tableName: notification_tasks
+            schemaName: notification_service
+            columnNames: original_event_id
+            constraintName: uk_notification_tasks_event_id
+
+        - createIndex:
+            tableName: notification_tasks
+            schemaName: notification_service
+            indexName: idx_notification_tasks_status_retry
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: next_retry_at
+
+        - createIndex:
+            tableName: notification_tasks
+            schemaName: notification_service
+            indexName: idx_notification_tasks_client_id
+            columns:
+              - column:
+                  name: client_id

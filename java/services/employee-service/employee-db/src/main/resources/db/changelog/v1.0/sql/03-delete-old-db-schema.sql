@@ -1,0 +1,1 @@
+DROP TABLE IF EXISTS offices, departments, positions, clients_employee, employees;

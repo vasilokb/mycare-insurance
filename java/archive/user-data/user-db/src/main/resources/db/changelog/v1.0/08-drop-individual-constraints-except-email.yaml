@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: drop-individual-constraints
+      author: Artem Kondratovich
+      changes:
+        - dropNotNullConstraint:
+            catalogName:  pg_tablespace
+            columnDataType:  VARCHAR
+            columnName:  first_name
+            schemaName:  public
+            tableName:  individual
+
+        - dropNotNullConstraint:
+            catalogName:  pg_tablespace
+            columnDataType:  VARCHAR
+            columnName:  last_name
+            schemaName:  public
+            tableName:  individual
+
+        - dropNotNullConstraint:
+            catalogName:  pg_tablespace
+            columnDataType:  VARCHAR
+            columnName:  middle_name
+            schemaName:  public
+            tableName:  individual
+
+        - dropNotNullConstraint:
+            catalogName:  pg_tablespace
+            columnDataType:  GenderType
+            columnName:  gender
+            schemaName:  public
+            tableName:  individual
+            
+        - dropNotNullConstraint:
+            catalogName:  pg_tablespace
+            columnDataType:  date
+            columnName:  birthday
+            schemaName:  public
+            tableName:  individual

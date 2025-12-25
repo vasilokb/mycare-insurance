@@ -1,0 +1,14 @@
+.program {
+  display: flex;
+  gap: 10px;
+
+  & > * {
+    width: 100%;
+  }
+}
+
+@media (width < 600px) {
+  .program {
+    flex-direction: column;
+  }
+}

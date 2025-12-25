@@ -1,0 +1,1 @@
+export { TravelPromo } from './TravelPromo';

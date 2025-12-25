@@ -1,0 +1,48 @@
+[tool.poetry]
+name = "python-info-service"
+version = "0.1.0"
+description = "MyCare project"
+authors = ["Olesya Sokolova <o.sokolova@astondevs.ru>"]
+license = "ISC"
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.10"
+djangorestframework = "^3.15.1"
+markdown = "^3.6"
+django-filter = "^24.2"
+python-dotenv = "^1.0.1"
+psycopg2-binary = "^2.9.9"
+pre-commit = "^3.7.0"
+pytest-django = "^4.8.0"
+factory-boy = "^3.3.0"
+django = "4.2.11"
+drf-spectacular = "^0.27.2"
+ruff = "^0.4.4"
+faker = "^25.3.0"
+logger = "^1.4"
+django-cors-headers = "^4.4.0"
+pytest-cov = "^5.0.0"
+requests = "^2.32.3"
+pytest-mock = "^3.14.0"
+
+[tool.ruff.lint]
+select = ["Q", "I", "N"]
+exclude = [
+    "migrations",
+    ".ruff_cache",
+    ".venv",
+    "venv",
+]
+
+[tool.mypy]
+exclude = "scripts/faking_db.py"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "core.settings"
+addopts = "-ra -v"
+testpaths = ["tests"]
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"

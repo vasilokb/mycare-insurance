@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/01-init-db-schema.yaml
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/02-init-db-enums.yaml
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/03-create-template.yaml
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/04-create-notification.yaml
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/05-create-log.yaml
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/06-create-message-queue.yaml
+
+  - include:
+      file: ${CHANGELOG_DIR}/v2.0/01-drop-all-legacy-objects.yaml
+  - include:
+      file: ${CHANGELOG_DIR}/v2.0/02-create-notification-tasks.yaml
+  - include:
+      file: ${CHANGELOG_DIR}/v2.0/03-create-notification-attempts.yaml
+  - include:
+      file: ${CHANGELOG_DIR}/v2.0/04-create-notification-templates.yaml
+  - include:
+      file: ${CHANGELOG_DIR}/v2.0/05-create-template-selection-rules.yaml
+  - include:
+      file: ${CHANGELOG_DIR}/v2.0/06-create-client-channel-preferences.yaml
+  - include:
+      file: ${CHANGELOG_DIR}/v2.0/07-optimize-task-query-indexes.yaml
+  - include:
+      file: ${CHANGELOG_DIR}/v2.0/08-add-unique-client-channel.yaml
+
+  - include:
+      file: ${CHANGELOG_DIR}/v2.0/09-add-client-table-with-enums.yaml

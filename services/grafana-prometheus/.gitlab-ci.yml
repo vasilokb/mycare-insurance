@@ -1,0 +1,76 @@
+stages:
+  - deploy
+
+.deploy-agents-template:
+  stage: deploy
+  image: docker:latest
+#  tags:
+#    - runner-free
+ # services:
+ #   - docker:dind
+  before_script:
+    - docker build -f ./promtail/Dockerfile -t custom-promtail:latest .
+  script:
+    - docker compose -f docker-compose-agents.yml down || true
+    - docker compose -f docker-compose-agents.yml up --force-recreate -d
+  after_script:
+    - docker system prune -f --filter "label!=keep"
+  dependencies: []
+  resource_group: ${CI_ENVIRONMENT_SLUG}
+
+.deploy-template:
+  stage: deploy
+  image: docker:latest
+#  tags:
+#    - runner-free
+ # services:
+ #   - docker:dind
+  before_script:
+    - docker build -f ./loki/Dockerfile -t custom-loki:latest .
+    - docker build -f ./prometheus/Dockerfile -t custom-prometheus:latest .
+    - docker build -f ./promtail/Dockerfile -t custom-promtail:latest .
+    - docker build -f ./alertmanager/Dockerfile -t custom-alertmanager:latest .
+    - docker build -f ./alertmanager/MattermostAdapter/dockerfile -t custom-adapter:latest .
+    - export WEBHOOK_URL=${MATTERMOST_WEBHOOK_URL}
+  script:
+    - docker rm promtail -f
+    - docker compose -f docker-compose.yml down || true
+    - docker compose -f docker-compose.yml up --force-recreate -d
+    - docker restart loki prometheus grafana promtail alertmanager adapter
+  after_script:
+    - docker system prune -f --filter "label!=keep"
+  dependencies: []
+  resource_group: ${CI_ENVIRONMENT_SLUG}
+
+#Deploy:dev:
+#  extends: .deploy-agents-template
+#  variables:
+#    DOCKER_TLS_CERTDIR: ''
+#    DOCKER_HOST: tcp://172.17.1.36:2375
+#    DOCKER_DRIVER: overlay2
+#    HOST_NAME: develop
+#  environment:
+#    name: dev
+#  only:
+#    - develop
+
+Deploy:dev:
+  extends: .deploy-template
+  variables:
+    DOCKER_TLS_CERTDIR: ''
+    DOCKER_HOST: tcp://172.17.1.36:2375
+    DOCKER_DRIVER: overlay2
+    HOST_NAME: develop
+  environment:
+    name: prod
+  only:
+    - develop
+    - grafana-upd
+
+#Terminal:
+#  stage: terminal
+#  script:
+#    - export HOST_NAME=prod
+#    - echo $HOST_NAME
+#  tags:
+#    - shell-main

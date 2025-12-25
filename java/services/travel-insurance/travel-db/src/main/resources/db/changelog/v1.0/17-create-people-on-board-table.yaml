@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_people_on_board_table
+      author: Nazar_Darvesh
+      changes:
+        - createTable:
+            tableName: people_on_board
+            columns:
+              - column:
+                  name: people_on_board_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: crew_count
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount_one_crew
+                  type: DECIMAL(13,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: passengers_count
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount_one_pass
+                  type: DECIMAL(13,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: personal_items
+                  type: BOOLEAN
+              - column:
+                  name: medical_expenses
+                  type: BOOLEAN

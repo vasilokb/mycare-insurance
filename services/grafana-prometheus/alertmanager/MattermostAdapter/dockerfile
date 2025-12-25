@@ -1,0 +1,15 @@
+FROM golang:1.25-alpine AS builder
+RUN apk add --no-cache ca-certificates git
+WORKDIR /app/matalad
+COPY alertmanager/MattermostAdapter/go.mod alertmanager/MattermostAdapter/go.sum ./
+RUN go mod download
+COPY alertmanager/MattermostAdapter/. ./
+RUN go build -o matalad ./cmd/server/main.go
+
+FROM alpine:latest 
+RUN apk add --no-cache ca-certificates
+WORKDIR /app/matalad
+COPY --from=builder /app/matalad/matalad .
+EXPOSE 9997
+CMD ["./matalad"]
+

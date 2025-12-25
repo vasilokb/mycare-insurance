@@ -1,0 +1,19 @@
+.form {
+  padding: 20px;
+  display: flex;
+  gap: 10px;
+  flex-direction: column;
+}
+
+.dates {
+  display: flex;
+  gap: 5px;
+}
+
+.block {
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: var(--block-shadow);
+}
+
+/* ! remove this */

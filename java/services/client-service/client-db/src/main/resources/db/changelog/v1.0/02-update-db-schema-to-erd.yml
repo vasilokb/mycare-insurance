@@ -1,0 +1,142 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2025-08-26-1
+      author: a.sazonov
+      changes:
+        - renameTable:
+            oldTableName: addresses
+            newTableName: address
+        - renameTable:
+            oldTableName: clients
+            newTableName: client
+        - renameTable:
+            oldTableName: companies
+            newTableName: company
+        - renameTable:
+            oldTableName: documents
+            newTableName: document
+
+  - changeSet:
+      id: 2025-08-26-2
+      author: a.sazonov
+      changes:
+        - renameColumn:
+            tableName: address
+            oldColumnName: create_at
+            newColumnName: created_at
+            columnDataType: timestamp
+
+        - renameColumn:
+            tableName: client
+            oldColumnName: create_at
+            newColumnName: created_at
+            columnDataType: timestamp
+
+        - renameColumn:
+            tableName: representative
+            oldColumnName: create_at
+            newColumnName: created_at
+            columnDataType: timestamp
+
+        - renameColumn:
+            tableName: document
+            oldColumnName: linked_at
+            newColumnName: loaded_at
+            columnDataType: timestamp
+
+  - changeSet:
+      id: 2025-08-26-3
+      author: a.sazonov
+      changes:
+        - dropColumn:
+            tableName: client_passport
+            columnName: expired_at
+
+  - changeSet:
+      id: 2025-08-26-4
+      author: a.sazonov
+      changes:
+        - modifyDataType:
+            tableName: client_status_history
+            columnName: reason
+            newDataType: text
+
+  - changeSet:
+      id: 2025-08-26-5
+      author: a.sazonov
+      changes:
+        - addDefaultValue:
+            tableName: address
+            columnName: created_at
+            defaultValueComputed: now()
+        - addDefaultValue:
+            tableName: address
+            columnName: updated_at
+            defaultValueComputed: now()
+
+        - addDefaultValue:
+            tableName: client
+            columnName: created_at
+            defaultValueComputed: now()
+        - addDefaultValue:
+            tableName: client
+            columnName: updated_at
+            defaultValueComputed: now()
+        - addDefaultValue:
+            tableName: client
+            columnName: status
+            defaultValue: INACTIVE
+
+        - addDefaultValue:
+            tableName: client_status_history
+            columnName: changed_at
+            defaultValueComputed: now()
+
+        - addDefaultValue:
+            tableName: company
+            columnName: created_at
+            defaultValueComputed: now()
+        - addDefaultValue:
+            tableName: company
+            columnName: updated_at
+            defaultValueComputed: now()
+
+        - addDefaultValue:
+            tableName: document
+            columnName: loaded_at
+            defaultValueComputed: now()
+        - addDefaultValue:
+            tableName: document
+            columnName: update_at
+            defaultValueComputed: now()
+
+        - addDefaultValue:
+            tableName: fcm_token
+            columnName: created_at
+            defaultValueComputed: now()
+
+        - addDefaultValue:
+            tableName: representative
+            columnName: created_at
+            defaultValueComputed: now()
+        - addDefaultValue:
+            tableName: representative
+            columnName: updated_at
+            defaultValueComputed: now()
+
+  - changeSet:
+      id: 2025-08-26-6
+      author: a.sazonov
+      changes:
+        - addUniqueConstraint:
+            tableName: client
+            columnNames: keycloak_id
+            constraintName: uc_client_keycloak_id
+        - addUniqueConstraint:
+            tableName: client
+            columnNames: phone
+            constraintName: uc_client_phone
+        - addUniqueConstraint:
+            tableName: company
+            columnNames: inn
+            constraintName: uc_company_inn

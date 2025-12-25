@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: update_generate_agreement_number
+      author: Artyom Karpuk
+      changes:
+        - sqlFile:
+            path: db/changelog/v1.0/sql/update-generate-agreement-number.sql
+            splitStatements: false

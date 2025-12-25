@@ -1,0 +1,1 @@
+CREATE TYPE property_service.DocumentType AS ENUM ('PHOTOGRAPH','INSPECTION_REPORT','OTHER');

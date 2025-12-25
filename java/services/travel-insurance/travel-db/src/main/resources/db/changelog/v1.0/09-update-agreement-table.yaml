@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: update_agreement_table
+      author: Aleksandr_Bratchin
+      changes:
+        - renameTable:
+            oldTableName: agreement
+            newTableName: travel_agreement
+        - addColumn:
+            tableName: travel_agreement
+            columns:
+              - column:
+                  name: agreement_number
+                  type: VARCHAR(13)
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: travel_agreement
+            baseColumnNames: travel_insurance_id
+            constraintName: fk_travel_agreement_travel_insurance
+            referencedTableName: travel_insurance
+            referencedColumnNames: travel_insurance_id

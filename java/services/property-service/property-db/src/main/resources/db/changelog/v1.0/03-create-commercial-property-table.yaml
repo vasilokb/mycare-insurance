@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-commercial-property-table
+      author: Azimov Ruslan
+      changes:
+        - sqlFile:
+            path: db\changelog\v1.0\sql\add-commercial-type-enum.sql
+
+        - createTable:
+            tableName: commercial_property
+            columns:
+              - column:
+                  name: commercial_property_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: commercial_type
+                  type: CommercialType
+                  constraints:
+                    nullable: false
+              - column:
+                  name: square
+                  type: DECIMAL(5,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: is_chattel
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cost_chattel
+                  type: DECIMAL(10)
+                  constraints:
+                    nullable: false

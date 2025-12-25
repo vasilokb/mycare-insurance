@@ -1,0 +1,97 @@
+services:
+  # Elasticsearch (storing the logs)
+  elasticsearch:
+    image: elasticsearch:8.18.2 #elastic repo is geo-restricted for now
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false  # Disable security features like SSL/TLS for now
+                                      # Probably not very good for the prod env
+      - ES_JAVA_OPTS=-Xmx512m -Xms512m  # Adjust memory options based on system resources
+    ports:
+      - "9200:9200"  # Elasticsearch port for Kibana and external access
+      - "9300:9300"  # Internal communication between nodes (if scaled)
+    networks:
+      - my-care
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+      # Docker Desktop on Windows requires different paths:
+#      - "elasticsearch-data:/mnt/host/d/Work/usr/share/elasticsearch/data"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://172.17.1.36/:9200/_cluster/health"]
+      interval: 30s
+      retries: 3
+      start_period: 10s
+      timeout: 10s
+    restart: always
+
+  # Logstash (receiving logs from Filebeat and forwarding to Elasticsearch)
+  logstash:
+    image: logstash:8.18.2
+    container_name: logstash
+#    ports:
+#      - "5044:5044"  # Logstash beats input port (Filebeat will send logs here)
+    networks:
+      - my-care
+    # Logstash configs (unless default are suffice)
+    volumes:
+       - logstash-data:/usr/share/logstash/data
+    depends_on:
+      - elasticsearch
+    restart: always
+
+  # Kibana (visualizing the logs from Elasticsearch)
+  kibana:
+    image: kibana:8.18.2
+    container_name: kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"  # Kibana web UI
+    networks:
+      - my-care
+    depends_on:
+      - elasticsearch
+    restart: always
+#    volumes:
+#      - ./kibana/kibana.yml:/usr/share/kibana/config/kibana.yml
+
+  # Filebeat (forwarding logs from Spring Boot services to Logstash)
+  filebeat:
+    image: elastic/filebeat:8.18.2
+    # You might require this on Windows:
+    command: filebeat -e --strict.perms=false
+    container_name: filebeat
+    user: root
+    privileged: true
+    networks:
+      - my-care
+    depends_on:
+      - logstash
+    environment:
+      - LOGSTASH_HOST=logstash:5044
+    restart: always
+    ports:
+      - "9001:9001"
+    # Filebeat locally only
+    volumes:
+      # Docker socket для получения метаданных
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      # Директория с логами контейнеров
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      # Файл конфигурации
+#      - ./filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      # Данные Filebeat
+#      - filebeat_data:/usr/share/filebeat/data:rw
+
+
+networks:
+  my-care:
+    name: my_care
+    external: true
+
+volumes:
+  elasticsearch-data:
+    driver: local
+  logstash-data:   
+    driver: local  

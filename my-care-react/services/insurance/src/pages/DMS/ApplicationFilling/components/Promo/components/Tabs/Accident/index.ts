@@ -1,0 +1,1 @@
+export { Accident } from './Accident';

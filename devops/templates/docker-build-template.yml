@@ -1,0 +1,12 @@
+.docker-build-template:
+  variables:
+    DOCKERFILE_PATH: ./Dockerfile
+    CONTEXT_PATH: ${CI_PROJECT_DIR}
+    IMAGE_TAG: ${CI_COMMIT_BRANCH}
+    IMAGE_NAME: ${PROJECT}-${APP}
+  before_script:
+    - echo "$AND_DOCKER_REGISTRY_RW_PASS" | docker login -u "${AND_REGESTRY_USER_RW}" "${AND_DOCKER_REGISTRY_NAME}" --password-stdin
+  script:
+    - export
+    - docker build --tag $AND_DOCKER_REGISTRY_NAME/$IMAGE_NAME:$IMAGE_TAG -f $DOCKERFILE_PATH --build-arg BUILDKIT_INLINE_CACHE=1 .
+    - docker push $AND_DOCKER_REGISTRY_NAME/$IMAGE_NAME:$IMAGE_TAG

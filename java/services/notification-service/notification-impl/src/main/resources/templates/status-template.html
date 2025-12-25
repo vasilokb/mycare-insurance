@@ -1,0 +1,20 @@
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <title>Статус вашей заявки</title>
+  </head>
+  <body style="font-family: Arial, sans-serif; line-height: 1.6;">
+  <p>Здравствуйте, <strong th:text="${last_name + ' ' + first_name}">Иван Иванов</strong>!</p>
+  
+  <p>Благодарим вас за обращение.</p>
+  
+  <p>Сообщаем, что по вашей заявке <strong th:text="${'№ ' + claimId}">dc9e2072-5d22-11ee-8c99-0242ac120002</strong> от <strong th:text="${dateOfClaim}">2024-09-05</strong>
+    <br>установлен следующий статус: <strong th:text="${claimStatus}">APPROVED</strong>.</p>
+  
+  <p>Если у вас возникли вопросы или нужна дополнительная информация, пожалуйста, свяжитесь с нашей службой поддержки.</p>
+  
+  <p>С уважением,<br>
+    <em>My Care</em><br>
+    insurancemycare@gmail.com</p>
+  </body>
+</html>

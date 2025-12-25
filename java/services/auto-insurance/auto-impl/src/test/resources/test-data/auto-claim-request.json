@@ -1,0 +1,16 @@
+{
+  "autoAgreementId": "{{autoAgreementId}}",
+  "claimAmount": 1234567.89,
+  "descriptionOfDamage": "Описание повреждений",
+  "dataOfAccident": "19-06-2024",
+  "documentList": [
+    {
+      "documentType": "PHOTOGRAPH",
+      "documentName": "damage_photo_1.jpg"
+    },
+    {
+      "documentType": "INSPECTION_REPORT",
+      "documentName": "accident_protocol.pdf"
+    }
+  ]
+}

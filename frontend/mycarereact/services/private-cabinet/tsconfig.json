@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "outDir": "./build/",
+    "baseUrl": ".",
+    "paths": {
+      "*": ["./src/*"],
+    },
+    "rootDirs": [
+      "src",
+      "__jest__"
+    ],
+    "noImplicitAny": true,
+  "module": "ESNext",
+  "target": "ES2015",
+  "lib": ["ES2015", "DOM"],
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+  },
+  "exclude": [
+    "./node_modules",
+    "./build"
+  ],
+  "ts-node": {
+    "compilerOptions": {
+      "module": "CommonJS",
+    },
+  },
+}

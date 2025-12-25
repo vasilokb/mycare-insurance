@@ -1,0 +1,216 @@
+stages:
+  - build
+  - update
+  - analyze
+  - docker
+  - deploy
+  - auto_merge
+
+variables:
+  GIT_DEPTH: 0
+
+Build:
+  stage: build
+  tags:
+    - runner-java
+  image: maven:latest
+  script:
+    - mvn clean package
+  cache:
+    key: $CI_PROJECT_NAME
+    paths:
+      - .m2/repository
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - target
+    # reports:
+    #   junit: target/surefire-reports/TEST-*.xml
+
+.update-template:
+  stage: update
+  tags:
+    - runner-java
+  image: bhgedigital/envsubst
+  before_script:
+    - mv target/classes/environment.yml target/classes/old_environment.yml
+  script:
+    - envsubst < target/classes/old_environment.yml > target/classes/environment.yml
+  dependencies:
+    - Build
+  cache:
+    key: $CI_PROJECT_NAME
+    paths:
+      - .m2/repository
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - target
+
+Update:dev:
+  extends: .update-template
+  variables:
+    GATEWAY_HOST: ${GATEWAY_HOST_develop}
+    KEYCLOAK_HOST: ${KEYCLOAK_HOST_develop}
+    USER_DATA_HOST: ${USER_DATA_HOST_develop}
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+      when: always
+    - when: manual
+  allow_failure: true
+
+Update:test:
+  extends: .update-template
+  variables:
+    GATEWAY_HOST: ${GATEWAY_HOST_release}
+    KEYCLOAK_HOST: ${KEYCLOAK_HOST_release}
+    USER_DATA_HOST: ${USER_DATA_HOST_release}
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "release"'
+      when: always
+    - when: manual
+  allow_failure: true
+
+Update:prod:
+  extends: .update-template
+  variables:
+    GATEWAY_HOST: ${GATEWAY_HOST_main}
+    KEYCLOAK_HOST: ${KEYCLOAK_HOST_main}
+    USER_DATA_HOST: ${USER_DATA_HOST_main}
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: always
+    - when: manual
+  allow_failure: true
+
+SonarQube:
+  stage: analyze
+  image: sonarsource/sonar-scanner-cli:latest
+  tags:
+    - runner-java
+  variables:
+    SONAR_PROJECT_BASE_DIR: "$CI_PROJECT_DIR"
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar" # Defines the location of the analysis task cache
+  script:
+    - sonar-scanner
+      -Dsonar.projectKey=${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+      -Dsonar.projectName=${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+      -Dsonar.projectVersion=1.0
+      -Dsonar.links.ci=$CI_PIPELINE_URL
+      -Dsonar.login=$SONAR_LOGIN
+      -Dsonar.host.url=$SONAR_HOST_URL
+      -Dsonar.sources=src/main/java
+      -Dsonar.tests=src/test/java
+      -Dsonar.java.binaries=target/classes
+  allow_failure: true
+  cache:
+    key: $CI_COMMIT_REF_SLUG
+    paths:
+      - .sonar/cache/
+      # - coverage/
+  dependencies:
+    - Build
+
+Docker:
+  stage: docker
+  image: docker:stable
+  tags:
+    - runner-java
+  variables:
+    DOCKER_TLS_CERTDIR: ''
+    DOCKER_HOST: tcp://172.17.1.61:2375
+    DOCKER_DRIVER: overlay2
+  script:
+    - echo "${AND_DOCKER_REGISTRY_RW_PASS}" | docker login -u ${AND_REGESTRY_USER_RW} ${AND_DOCKER_REGISTRY_NAME} --password-stdin
+    - docker build --tag ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG} .
+    - docker push ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      needs: ["Update:prod"]
+      when: always
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+      needs: ["Update:dev"]
+      when: always
+    - if: '$CI_COMMIT_BRANCH == "release"'
+      needs: ["Update:test"]
+      when: always
+    - if: '$CI_MERGE_REQUEST_IID == null'
+      when: manual
+  allow_failure: true
+
+.deploy-template:
+  stage: deploy
+  tags:
+    - runner-java
+  image: docker:stable
+  before_script:   
+    - echo "${AND_DOCKER_REGISTRY_RW_PASS}" | docker login -u ${AND_REGESTRY_USER_RW} ${AND_DOCKER_REGISTRY_NAME} --password-stdin
+    - docker stop ${CI_PROJECT_NAME} || true
+    - docker rm -v -f ${CI_PROJECT_NAME} || true
+    - docker pull ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  script:
+    - docker run -d --restart=always --name ${CI_PROJECT_NAME}
+      --publish 7002:8082
+      --network my_care
+      ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  after_script:
+    - docker system prune -af --filter "label!=keep"
+  dependencies: []
+  resource_group: ${CI_ENVIRONMENT_SLUG}
+
+Deploy:dev:
+  extends: .deploy-template
+  variables:
+    DOCKER_HOST: tcp://172.17.1.36:2375
+  environment:
+    name: dev
+  only:
+    - develop
+
+Deploy:test:
+  extends: .deploy-template
+  variables:
+    DOCKER_HOST: tcp://172.17.1.83:2375
+  environment:
+    name: test
+  only:
+    - release
+
+Deploy:prod:
+  extends: .deploy-template
+  variables:
+    DOCKER_HOST: tcp://172.17.1.61:2375
+  environment:
+    name: prod
+  only:
+    - main
+  when: manual
+
+Deploy:feature2dev:
+  extends: .deploy-template
+  variables:
+    DOCKER_HOST: tcp://172.17.1.36:2375
+  environment:
+    name: dev
+  except:
+    - main
+    - develop
+    - release
+  when: manual
+  allow_failure: true
+
+Auto_merge:develop2release:
+  stage: auto_merge
+  tags:
+    - runner-java
+  image: docker:git
+  script:
+    - echo "Auto merge from develop to release"
+    - git config --global user.email "mycare@astondevs.ru"
+    - git config --global user.name "MyCare"
+    - git checkout release
+    - git merge origin/develop --no-ff -m "Automated merge from develop to release"
+    - git remote set-url origin "https://oauth2:$ACCESS_TOKEN@git.astondevs.ru/$CI_PROJECT_PATH.git"
+    - git push origin release
+  only:
+    - develop

@@ -1,0 +1,532 @@
+databaseChangeLog:
+  - changeSet:
+      id: init_db_schema
+      author: Filipp Stavcev
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - sqlFile:
+            path: db/changelog/v1.0/sql/init-db-enums.sql
+
+        - createTable:
+            tableName: individual
+            columns:
+              - column:
+                  name: individual_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: email
+                  type: VARCHAR(130)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: first_name
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_name
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: middle_name
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: gender
+                  type: GenderType
+                  constraints:
+                    nullable: false
+              - column:
+                  name: birthday
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: series
+                  type: VARCHAR(10)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: number
+                  type: VARCHAR(10)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: issued_by
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: issue_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: valid_until
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: registration_date
+                  type: TIMESTAMP WITHOUT TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: is_feedback_allowed
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+
+        - createTable:
+            tableName: individual_archive
+            columns:
+              - column:
+                  name: individual_archive_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: individual_id
+                  type: UUID
+              - column:
+                  name: first_name
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_name
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: middle_name
+                  type: VARCHAR(40)
+              - column:
+                  name: series
+                  type: VARCHAR(10)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: number
+                  type: VARCHAR(10)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: issued_by
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: issue_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: deactivation_date
+                  type: TIMESTAMP WITHOUT TIME ZONE
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: individual_archive
+            baseColumnNames: individual_id
+            constraintName: FK_INDIVIDUAL_ARCHIVE_ON_INDIVIDUAL
+            referencedTableName: individual
+            referencedColumnNames: individual_id
+
+        - createTable:
+            tableName: insurance_specialist
+            columns:
+              - column:
+                  name: insurance_specialist_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: first_name
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_name
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: middle_name
+                  type: VARCHAR(40)
+              - column:
+                  name: position
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email
+                  type: VARCHAR(130)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: registration_date
+                  type: TIMESTAMP WITHOUT TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: is_moderator
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+
+        - createTable:
+            tableName: company
+            columns:
+              - column:
+                  name: company_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: insurance_specialist_id
+                  type: UUID
+              - column:
+                  name: full_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: short_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: inn
+                  type: VARCHAR(12)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ogrn
+                  type: VARCHAR(15)
+              - column:
+                  name: kpp
+                  type: VARCHAR(9)
+              - column:
+                  name: bank
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: payment_account
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email
+                  type: VARCHAR(130)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: registration_date
+                  type: TIMESTAMP WITHOUT TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: is_feedback_allowed
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: company
+            baseColumnNames: insurance_specialist_id
+            constraintName: FK_COMPANY_ON_INSURANCE_SPECIALIST
+            referencedTableName: insurance_specialist
+            referencedColumnNames: insurance_specialist_id
+
+        - createTable:
+            tableName: address
+            columns:
+              - column:
+                  name: address_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: company_id
+                  type: UUID
+              - column:
+                  name: individual_id
+                  type: UUID
+              - column:
+                  name: type
+                  type: AddressType
+                  constraints:
+                    nullable: false
+              - column:
+                  name: country
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: region
+                  type: VARCHAR(50)
+              - column:
+                  name: district
+                  type: VARCHAR(50)
+              - column:
+                  name: city
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: street
+                  type: VARCHAR(50)
+              - column:
+                  name: house_number
+                  type: VARCHAR(50)
+              - column:
+                  name: build_number
+                  type: VARCHAR(50)
+              - column:
+                  name: apart_number
+                  type: VARCHAR(50)
+              - column:
+                  name: office
+                  type: VARCHAR(50)
+        - addForeignKeyConstraint:
+            baseTableName: address
+            baseColumnNames: company_id
+            constraintName: FK_ADDRESS_ON_COMPANY
+            referencedTableName: company
+            referencedColumnNames: company_id
+        - addForeignKeyConstraint:
+            baseTableName: address
+            baseColumnNames: individual_id
+            constraintName: FK_ADDRESS_ON_INDIVIDUAL
+            referencedTableName: individual
+            referencedColumnNames: individual_id
+
+        - createTable:
+            tableName: client
+            columns:
+              - column:
+                  name: client_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: first_name
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_name
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: middle_name
+                  type: VARCHAR(40)
+              - column:
+                  name: gender
+                  type: GenderType
+                  constraints:
+                    nullable: false
+              - column:
+                  name: snils
+                  type: VARCHAR(15)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: birthday
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: registration_date
+                  type: TIMESTAMP WITHOUT TIME ZONE
+                  constraints:
+                    nullable: false
+
+        - createTable:
+            tableName: person_for_contact
+            columns:
+              - column:
+                  name: person_for_contact_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: company_id
+                  type: UUID
+              - column:
+                  name: first_name
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_name
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: middle_name
+                  type: VARCHAR(40)
+              - column:
+                  name: position
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: registration_date
+                  type: TIMESTAMP WITHOUT TIME ZONE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: is_signing_allowed
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: is_blocked
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: series
+                  type : VARCHAR(10)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: number
+                  type: VARCHAR(10)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: issued_by
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: issue_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: valid_until
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: birthday
+                  type: date
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: person_for_contact
+            baseColumnNames: company_id
+            constraintName: FK_PERSON_FOR_CONTACT_ON_COMPANY
+            referencedTableName: company
+            referencedColumnNames: company_id
+
+        - createTable:
+            tableName: authority
+            columns:
+              - column:
+                  name: authority_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: person_for_contact_id
+                  type: UUID
+              - column:
+                  name: type
+                  type: AuthorityDocumentType
+                  constraints:
+                    nullable: false
+              - column:
+                  name: start_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expiration_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: number
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: authority
+            baseColumnNames: person_for_contact_id
+            constraintName: FK_AUTHORITY_ON_PERSON_FOR_CONTACT
+            referencedTableName: person_for_contact
+            referencedColumnNames: person_for_contact_id
+
+        - createTable:
+            tableName: phone
+            columns:
+              - column:
+                  name: phone_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: client_id
+                  type: UUID
+              - column:
+                  name: individual_id
+                  type: UUID
+              - column:
+                  name: company_id
+                  type: UUID
+              - column:
+                  name: insurance_specialist_id
+                  type: UUID
+              - column:
+                  name: person_for_contact_id
+                  type: UUID
+              - column:
+                  name: type
+                  type: PhoneType
+                  constraints:
+                    nullable: false
+              - column:
+                  name: phone
+                  type: VARCHAR(15)
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: phone
+            baseColumnNames: client_id
+            constraintName: FK_PHONE_ON_CLIENT
+            referencedTableName: client
+            referencedColumnNames: client_id
+        - addForeignKeyConstraint:
+            baseTableName: phone
+            baseColumnNames: individual_id
+            constraintName: FK_PHONE_ON_INDIVIDUAL
+            referencedTableName: individual
+            referencedColumnNames: individual_id
+        - addForeignKeyConstraint:
+            baseTableName: phone
+            baseColumnNames: company_id
+            constraintName: FK_PHONE_ON_COMPANY
+            referencedTableName: company
+            referencedColumnNames: company_id
+        - addForeignKeyConstraint:
+            baseTableName: phone
+            baseColumnNames: insurance_specialist_id
+            constraintName: FK_PHONE_ON_INSURANCE_SPECIALIST
+            referencedTableName: insurance_specialist
+            referencedColumnNames: insurance_specialist_id
+        - addForeignKeyConstraint:
+            baseTableName: phone
+            baseColumnNames: person_for_contact_id
+            constraintName: FK_PHONE_ON_PERSON_FOR_CONTACT
+            referencedTableName: person_for_contact
+            referencedColumnNames: person_for_contact_id

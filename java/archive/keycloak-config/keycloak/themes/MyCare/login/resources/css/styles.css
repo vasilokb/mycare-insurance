@@ -1,0 +1,42 @@
+.login-pf body {
+  background: #E6E6FA;
+}
+
+#kc-header-wrapper {
+  font-size: 29px;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  padding: 62px 10px 20px;
+  white-space: normal;
+}
+
+#kc-header {
+  color: #800080;
+  overflow: visible;
+  white-space: nowrap;
+}
+
+#kc-header-wrapper {
+  font-size: 29px;
+  text-transform: none;
+  letter-spacing: 3px;
+  line-height: 1.5em;
+  padding: 62px 10px 20px;
+  white-space: normal;
+}
+
+.card-pf {
+  margin: 0 auto;
+  box-shadow: var(--pf-global--BoxShadow--lg);
+  padding: 0 20px;
+  max-width: 500px;
+  border-top: 4px solid;
+  border-color: var(--pf-global--primary-color--100);
+}
+
+/*
+https://github.com/keycloak/keycloak/blob/24.0.2/themes/src/main/resources/theme/keycloak/login/resources/css/login.css
+как вариант что-то кастомизировать, то что в этом файле перезапишет файл по ссылке.
+Так как указали в theme.properties
+*/
+

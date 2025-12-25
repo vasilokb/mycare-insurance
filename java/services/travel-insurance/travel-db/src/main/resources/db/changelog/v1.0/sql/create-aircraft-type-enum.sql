@@ -1,0 +1,1 @@
+CREATE TYPE travel_service.AircraftType AS ENUM ('SLA', 'LA', 'OTHER');

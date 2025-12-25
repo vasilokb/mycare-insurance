@@ -1,0 +1,41 @@
+{
+  "compilerOptions": {
+    "outDir": "./build/",
+    "baseUrl": ".",
+    "typeRoots": [
+      "./types",
+      "./types/global.d.ts",
+      "./types/map.d.ts",
+      "./node_modules/@types",
+      "./node_modules/@yandex/ymaps3-types"
+    ],
+    "rootDirs": [
+      "src",
+      "__jest__"
+    ],
+    "paths": {
+      "*": ["./src/*"],
+      "ymaps3": [
+        "./node_modules/@yandex/ymaps3-types"
+      ]
+    },
+    "noImplicitAny": true,
+    "module": "ESNext",
+    "target": "es5",
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+  },
+  "exclude": [
+    "./node_modules",
+    "./build"
+  ],
+  "ts-node": {
+    "compilerOptions": {
+      "module": "CommonJS",
+    },
+  },
+}

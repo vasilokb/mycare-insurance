@@ -1,0 +1,19 @@
+{
+  "propertyInsuranceId": "71a007cd-df23-45c2-bfa7-bddc488c4205",
+  "addressId": "855e2c32-6a0c-4ec5-87a4-30481073e8bf",
+  "insuranceStatus": "PENDING",
+  "individualId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "parentInsuranceId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "sumInsured": 5656,
+  "risksTheft": true,
+  "risksFire": false,
+  "risksFlooding": false,
+  "risksDisasters": true,
+  "creationDate": "2025-04-21T12:31:20.858",
+  "startDate": "2025-04-18",
+  "endDate": "2025-04-20",
+  "paymentFrequency": "ONCE_IN_MONTH",
+  "cost": 30000,
+  "paymentSum": 15000,
+  "rejectionReport": "1500000.00"
+}

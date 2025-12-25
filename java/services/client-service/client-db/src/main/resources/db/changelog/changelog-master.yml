@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2025-08-19-v0.0.1-changelog
+      author: Averin Vladislav
+  - include:
+      file: db/changelog/v1.0/01-init-db-schema.yml
+  - changeSet:
+      id: 2025-08-25-v0.0.2-changelog
+      author: Sazonov Andrey
+  - include:
+      file: db/changelog/v1.0/02-update-db-schema-to-erd.yml
+  - changeSet:
+      id: 2025-08-27-v0.0.2-changelog
+      author: Sazonov Andrey
+  - include:
+      file: db/changelog/v1.0/03-update-db-schema-to-erd-2025-08-27.yml
+  - changeSet:
+      id: 2025-09-18-v0.0.3-changelog
+      author: aleksandr.zuev
+  - include:
+      file: db/changelog/v1.0/04-alter-table-documents-db-schema.yml
+  - changeSet:
+      id: 2025-09-18-v0.0.4-changelog
+      author: aleksandr.zuev
+  - include:
+      file: db/changelog/v1.0/05-alter-table-companies-addresses-db-schema.yml
+  - changeSet:
+      id: 2025-11-01-v0.0.5-changelog
+      author: aleksandr.zuev
+  - include:
+      file: db/changelog/v1.0/06-split-table-representatives-db-schema.yml
+  - changeSet:
+      id: 2025-11-15-v0.0.6-changelog
+      author: d.kopaeva
+  - include:
+      file: db/changelog/v1.0/07-create-client-outbox-table.yml

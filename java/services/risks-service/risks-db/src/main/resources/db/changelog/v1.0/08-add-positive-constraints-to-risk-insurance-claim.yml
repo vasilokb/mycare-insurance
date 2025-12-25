@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-positive-constraints-to-risk-insurance-claim
+      author: Igor Borzenkov
+      preConditions:
+        - tableExists:
+            tableName: risk_insurance_claim
+        - columnExists:
+            tableName: risk_insurance_claim
+            columnName: claim_amount
+      changes:
+        - sql:
+            sql: UPDATE risk_insurance_claim SET claim_amount = 1 WHERE claim_amount <= 0
+        - sql:
+            sql: ALTER TABLE risk_insurance_claim ADD CONSTRAINT claim_amount_positive CHECK (claim_amount > 0)

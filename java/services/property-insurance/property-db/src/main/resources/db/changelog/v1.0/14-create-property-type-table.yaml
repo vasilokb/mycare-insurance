@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_property_type_table
+      author: Pavel_Zhykhar
+      changes:
+        - sqlFile:
+            path: db/changelog/v1.0/sql/add-property-type-description.sql
+
+        - createTable:
+            tableName: property_type
+            columns:
+              - column:
+                  name: property_type_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: property_type_description
+                  type: PropertyTypeDescription
+                  constraints:
+                    nullable: false

@@ -1,0 +1,6 @@
+/promo-db/target/
+/promo-domain/target/
+/promo-impl/target/
+.idea/
+/logs/
+promo-impl/logs/

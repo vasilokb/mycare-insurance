@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2025-09-18-add-registration-date-documents-with-default
+      author: aleksandr.zuev
+      changes:
+        - addColumn:
+            tableName: documents
+            columns:
+              - column:
+                  name: registration_date
+                  type: timestamp
+                  defaultValueComputed: "NOW()"
+                  constraints:
+                    nullable: false
+      rollback:
+        - dropColumn:
+            columnName: registration_date
+            tableName: documents
+
+  - changeSet:
+      id: 2025-09-18-drop-default-registration-date
+      author: aleksandr.zuev
+      changes:
+        - dropDefaultValue:
+            tableName: documents
+            columnName: registration_date
+            columnDataType: timestamp
+      rollback:
+        - addDefaultValue:
+            tableName: documents
+            columnName: registration_date
+            columnDataType: timestamp
+            defaultValueComputed: "NOW()"

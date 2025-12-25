@@ -1,0 +1,84 @@
+.container {
+  width: 100%;
+  overflow: hidden;
+  padding: 100px 0;
+  display: flex;
+  gap: 30px;
+  justify-content: space-around;
+}
+
+.imageBox {
+  position: relative;
+  justify-self: center;
+  align-self: center;
+}
+
+.imageWrapper {
+  position: relative;
+  padding: 10px;
+  background-color: rgba(248, 243, 243, 0.534);
+  border-radius: 30px;
+  border: 1px solid rgb(255, 255, 255);
+  box-shadow: 0px 3px 6px 3px rgba(34, 60, 80, 0.24);
+  z-index: 2;
+}
+
+.imageDecor {
+  top: -90px;
+  left: 150px;
+  bottom: -90px;
+  width: 400px;
+  position: absolute;
+  background-color: rgb(138, 133, 235);
+  border-radius: 30px;
+}
+
+.image {
+  position: relative;
+  height: 300px;
+  width: 300px;
+  border-radius: 30px;
+  background-image: url("/public/images/includes.webp");
+  background-size: cover;
+  background-position: center;
+}
+
+.list {
+  margin-left: 20px;
+}
+
+.listElement {
+  position: relative;
+  margin-bottom: 10px;
+  
+  &::before {
+    position: absolute;
+    top: 10px;
+    left: -15px;
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: rgb(196, 62, 211);
+  }
+} 
+
+@media (max-width: 900px) {
+  .container {
+    padding: 50px 0px;
+    flex-direction: column;
+  }
+
+  .imageWrapper {
+    display: none;
+  }
+
+  .textBox {
+    border-radius: 20px;
+    padding: 15px;
+  }
+
+  .imageBox {
+    display: none;
+  }
+}

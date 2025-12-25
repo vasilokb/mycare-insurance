@@ -1,0 +1,42 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_claim_documents_table
+      author: Pavel_Zhykhar
+      changes:
+        - createTable:
+            tableName: claim_documents
+            columns:
+              - column:
+                  name: document_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: claim_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: document_type
+                  type: DocumentType
+                  constraints:
+                    nullable: false
+              - column:
+                  name: document_name
+                  type: VARCHAR(255)
+              - column:
+                  name: document_content
+                  type: BYTEA
+                  constraints:
+                    nullable: false
+              - column:
+                  name: upload_date
+                  type: DATE
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_claim_documents_insurance_claims
+            baseTableName: claim_documents
+            baseColumnNames: claim_id
+            referencedTableName: insurance_claims
+            referencedColumnNames: claim_id

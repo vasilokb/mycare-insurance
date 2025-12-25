@@ -1,0 +1,2 @@
+ru.astondevs.mycare.kafkastarter.configuration.KafkaConfiguration
+ru.astondevs.mycare.kafkastarter.configuration.serializer.ObjectMapperConfiguration

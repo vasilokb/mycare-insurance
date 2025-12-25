@@ -1,0 +1,9 @@
+.officeBox {
+  cursor: pointer;
+  padding: 10px;
+  border-bottom: 1px solid lightgray;
+
+  &:hover {
+    background-color: lightgray;
+  }
+}

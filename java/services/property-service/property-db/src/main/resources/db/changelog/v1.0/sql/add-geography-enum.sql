@@ -1,0 +1,1 @@
+CREATE TYPE property_service.Geography AS ENUM ('CITY_CENTER', 'SUBURB', 'OUTSKIRTS', 'REMOTE_AREA');

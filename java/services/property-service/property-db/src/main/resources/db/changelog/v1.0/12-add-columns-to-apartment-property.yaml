@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: add_columns_to_apartment_property
+      author: Pavel_Zhykhar
+      changes:
+        - sqlFile:
+            path: db/changelog/v1.0/sql/add-risks-enum.sql
+
+        - addColumn:
+            tableName: apartment_property
+            columns:
+              - column:
+                  name: square
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cost_of_property
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cost_of_finishing
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: year_build_building
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: risks
+                  type: Risks
+                  constraints:
+                    nullable: false

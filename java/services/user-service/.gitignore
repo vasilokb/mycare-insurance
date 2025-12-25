@@ -1,0 +1,5 @@
+/user-impl/target/
+/user-db/target/
+/user-domain/target/
+/info-kafka-messages/target
+/.idea/

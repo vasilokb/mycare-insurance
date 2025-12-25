@@ -1,0 +1,127 @@
+databaseChangeLog:
+  - changeSet:
+      id: v2.0-drop-notification_delivery_logs
+      author: Ivan Sergienko
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: notification_delivery_logs
+            schemaName: notification_service
+      changes:
+        - dropTable:
+            tableName: notification_delivery_logs
+            schemaName: notification_service
+
+  - changeSet:
+      id: v2.0-drop-client_preferences
+      author: Ivan Sergienko
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: client_preferences
+            schemaName: notification_service
+      changes:
+        - dropTable:
+            tableName: client_preferences
+            schemaName: notification_service
+
+  - changeSet:
+      id: v2.0-drop-notification_schedules
+      author: Ivan Sergienko
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: notification_schedules
+            schemaName: notification_service
+      changes:
+        - dropTable:
+            tableName: notification_schedules
+            schemaName: notification_service
+
+  - changeSet:
+      id: v2.0-drop-employee_notifications
+      author: Ivan Sergienko
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: employee_notifications
+            schemaName: notification_service
+      changes:
+        - dropTable:
+            tableName: employee_notifications
+            schemaName: notification_service
+
+  - changeSet:
+      id: v2.0-drop-client_notifications
+      author: Ivan Sergienko
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: client_notifications
+            schemaName: notification_service
+      changes:
+        - dropTable:
+            tableName: client_notifications
+            schemaName: notification_service
+
+  - changeSet:
+      id: v2.0-drop-notification_channels
+      author: Ivan Sergienko
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: notification_channels
+            schemaName: notification_service
+      changes:
+        - dropTable:
+            tableName: notification_channels
+            schemaName: notification_service
+
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/10-drop-message-and-log-tables.yaml
+
+  - changeSet:
+      id: v2.0-drop-notifications
+      author: Ivan Sergienko
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: notifications
+            schemaName: notification_service
+      changes:
+        - dropTable:
+            tableName: notifications
+            schemaName: notification_service
+
+  - changeSet:
+      id: v2.0-drop-templates
+      author: Ivan Sergienko
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: templates
+            schemaName: notification_service
+      changes:
+        - dropTable:
+            tableName: templates
+            schemaName: notification_service
+
+  - changeSet:
+      id: v2.0-drop-legacy-enums
+      author: Ivan Sergienko
+      changes:
+        - sql:
+            sql: |
+              DROP TYPE IF EXISTS channel_type CASCADE;
+              DROP TYPE IF EXISTS component_type CASCADE;
+              DROP TYPE IF EXISTS notification_status CASCADE;
+              DROP TYPE IF EXISTS notification_sub_type CASCADE;
+              DROP TYPE IF EXISTS repeat_type CASCADE;
+              DROP TYPE IF EXISTS schedule_status CASCADE;
+              DROP TYPE IF EXISTS template_status CASCADE;
+        - sql:
+            sql: |
+              DROP TYPE IF EXISTS notification_service.Status CASCADE;
+              DROP TYPE IF EXISTS notification_service.LogType CASCADE;
+              DROP TYPE IF EXISTS notification_service.TemplateType CASCADE;
+              DROP TYPE IF EXISTS notification_service.QueueStatus CASCADE;

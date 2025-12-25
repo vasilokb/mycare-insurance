@@ -1,0 +1,90 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-version-to-policy.yml
+      author: Ivan Segen
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            schemaName: dms_service
+            tableName: policies
+        - not:
+            - columnExists:
+                schemaName: dms_service
+                tableName: policies
+                columnName: version
+      changes:
+        - addColumn:
+            schemaName: dms_service
+            tableName: policies
+            columns:
+              - column:
+                  name: version
+                  type: BIGINT
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: add-update-time-to-policy.yml
+      author: Ivan Segen
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            schemaName: dms_service
+            tableName: policies
+        - not:
+            - columnExists:
+                schemaName: dms_service
+                tableName: policies
+                columnName: updated_at
+      changes:
+        - addColumn:
+            schemaName: dms_service
+            tableName: policies
+            columns:
+              - column:
+                  name: updated_at
+                  type: timestamp with time zone
+                  defaultValueComputed: now()
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: rename-policy-field
+      author: Ivan Segen
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            schemaName: dms_service
+            tableName: policies
+        - not:
+            - columnExists:
+                schemaName: dms_service
+                tableName: policies
+                columnName: policy_url
+      changes:
+        - renameColumn:
+            tableName: policies
+            oldColumnName: mongo_id
+            newColumnName: policy_url
+            columnDataType: varchar(255)
+
+  - changeSet:
+      id: change-data-type-policy-field
+      author: Ivan Segen
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            schemaName: dms_service
+            tableName: policies
+      changes:
+        - modifyDataType:
+            tableName: policies
+            schemaName: dms_service
+            columnName: start_date
+            newDataType: timestamptz
+        - modifyDataType:
+            tableName: policies
+            schemaName: dms_service
+            columnName: end_date
+            newDataType: timestamptz

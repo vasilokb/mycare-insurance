@@ -1,0 +1,43 @@
+include:
+  - local: 'templates/multi-deploy-template.yml'
+  - local: 'templates/docker-build-template.yml'
+  - local: 'templates/deploy-template.yml'
+
+stages:
+  - delivery
+  - build
+  - deploy
+  - cleanup
+
+variables:
+  PROJECT: my-care
+  APP: devops
+
+docker-build:
+  stage: build
+  tags:
+    - shell-dev-tag
+  extends: .docker-build-template
+  only:
+    - develop
+    - release
+
+multi-deploy:
+  stage: deploy
+  tags:
+    - shell-dev-tag
+  extends: .deploy-template
+  only:
+    - develop
+    - release
+
+cleanup:
+  stage: cleanup
+  tags:
+    - shell-dev-tag
+  script:
+    - docker system prune -f --filter "label!=keep"
+  when: always
+  only:
+    - develop
+    - release

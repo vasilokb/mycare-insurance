@@ -1,0 +1,24 @@
+.container {
+  display: flex;
+}
+
+.content {
+  flex-grow: 1;
+  padding: 16px;
+}
+@media (min-width: 1200px) {
+  .container {
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+  }
+}
+
+.forms {
+  display: flex;
+  justify-content: space-between;
+}
+
+.dropdownInputs {
+  display: flex; 
+}

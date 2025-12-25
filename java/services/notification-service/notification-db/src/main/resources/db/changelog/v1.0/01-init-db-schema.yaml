@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: init-schema
+      author: Pavel Bakanov
+      changes:
+        - sql:
+            sql: CREATE SCHEMA IF NOT EXISTS notification_service;

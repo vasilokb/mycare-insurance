@@ -1,0 +1,17 @@
+@mixin office-status-styles {
+  padding: 8px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.opened {
+  background-color: #C6F4D6;
+  color: #2E865F;
+  @include office-status-styles;
+}
+
+.closed {
+  background-color: #f1e1e4;
+  color: #ac2a55;
+  @include office-status-styles;
+}

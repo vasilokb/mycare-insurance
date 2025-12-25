@@ -1,0 +1,16 @@
+module.exports = {
+  tabWidth: 2,
+  endOfLine: 'auto',
+  printWidth: 90,
+  useTabs: false,
+  semi: true,
+  singleQuote: true,
+  jsxSingleQuote: true,
+  quoteProps: 'as-needed',
+  trailingComma: 'es5',
+  bracketSpacing: true,
+  bracketSameLine: false,
+  arrowParens: 'always',
+  embeddedLanguageFormatting: 'auto',
+  parser: 'typescript',
+};

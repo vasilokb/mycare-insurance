@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-building-property-table
+      author: Azimov Ruslan
+      changes:
+        - createTable:
+            tableName: building_property
+            columns:
+              - column:
+                  name: building_property_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: square
+                  type: DECIMAL(5,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: year_build_building
+                  type: INTEGER

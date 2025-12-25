@@ -1,0 +1,33 @@
+
+databaseChangeLog:
+  - changeSet:
+      id: drop_old_enum_types
+      author: Mikhail Ermakov
+      changes:
+        - sql:
+            sql: DROP TYPE IF EXISTS notification_service.Status CASCADE
+        - sql:
+            sql: DROP TYPE IF EXISTS notification_service.LogType CASCADE
+        - sql:
+            sql: DROP TYPE IF EXISTS notification_service.TemplateType CASCADE
+        - sql:
+            sql: DROP TYPE IF EXISTS notification_service.QueueStatus CASCADE
+
+  - changeSet:
+      id: create_notification_enum_types
+      author: Mikhail Ermakov
+      changes:
+        - sql:
+            sql: CREATE TYPE channel_type AS ENUM ('SMS', 'EMAIL', 'PUSH', 'PERSONAL_WORK')
+        - sql:
+            sql: CREATE TYPE component_type AS ENUM ('BANK', 'INSURANCE')
+        - sql:
+            sql: CREATE TYPE notification_status AS ENUM ('SENT', 'ERROR')
+        - sql:
+            sql: CREATE TYPE notification_sub_type AS ENUM ('SYSTEM', 'ACCOUNT_SECURITY', 'POLICY_CLAIM', 'GENERAL', 'MARKETING', 'SUPPORT')
+        - sql:
+            sql: CREATE TYPE repeat_type AS ENUM ('ONCE', 'DAILY', 'WEEKLY', 'MONTHLY')
+        - sql:
+            sql: CREATE TYPE schedule_status AS ENUM ('ACTIVE', 'INACTIVE')
+        - sql:
+            sql: CREATE TYPE template_status AS ENUM ('ACTIVE', 'INACTIVE')

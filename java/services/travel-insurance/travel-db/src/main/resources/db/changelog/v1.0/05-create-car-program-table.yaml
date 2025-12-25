@@ -1,0 +1,63 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_car_program_table
+      author: Aleksandr_Bratchin
+      changes:
+        - sqlFile:
+            path: ${CHANGELOG_DIR}/v1.0/sql/create-car-insurance-type-enum.sql
+
+        - createTable:
+            tableName: car_program
+            columns:
+              - column:
+                  name: car_program_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: car_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_car_program_car
+                    references: car(car_id)
+              - column:
+                  name: traffic_accident
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: auto_theft
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: vandalism
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: fire
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: disaster
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: falling_objects
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: animal_collision
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: car_insurance_type
+                  type: CarInsuranceType
+                  constraints:
+                    nullable: false

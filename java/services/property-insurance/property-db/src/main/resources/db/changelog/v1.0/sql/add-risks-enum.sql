@@ -1,0 +1,1 @@
+CREATE TYPE property_service.Risks AS ENUM ('FIRE', 'FLOODING', 'THEFT', 'NATURAL_DISASTERS');

@@ -1,0 +1,35 @@
+.news_wrapper {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start; 
+  gap: 24px;
+}
+
+.text_wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 254px;
+}
+
+.image {
+  flex-shrink: 0;
+}
+
+.swiper {
+  cursor: grab;
+}
+
+@media (max-width: 900px) {
+ .news_wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; 
+  gap: 24px;
+
+  .image {
+  flex-shrink: 0;
+  margin: 0 auto;
+}
+}
+}
+

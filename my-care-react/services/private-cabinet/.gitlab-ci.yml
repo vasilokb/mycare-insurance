@@ -1,0 +1,125 @@
+stages:
+  - build
+  - docker
+  - deploy
+  - auto_merge
+
+Build:
+  stage: build
+  image: node:20.12.1
+  tags:
+    - runner-react
+  before_script:
+    - npm ci
+  script:
+    - npm run lint:ts
+#    - npm run test -- --coverage
+    - npx update-browserslist-db@latest
+    - npm run build
+  # coverage: /All\sfiles.*?\s+(\d+.\d+)/
+  artifacts:
+    paths:
+      - build
+      # - coverage
+
+Docker:
+  stage: docker
+  image: docker:stable
+  tags:
+    - runner-react
+  variables:
+    DOCKER_TLS_CERTDIR: ''
+    DOCKER_HOST: tcp://172.17.1.36:2375
+    DOCKER_DRIVER: overlay2
+  script:
+    - echo "${AND_DOCKER_REGISTRY_RW_PASS}" | docker login -u ${AND_REGESTRY_USER_RW} ${AND_DOCKER_REGISTRY_NAME} --password-stdin
+    - docker build --tag ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG} .
+    - docker push ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  needs:
+    - job: Build
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "release"'
+      when: always
+    - if: '$CI_MERGE_REQUEST_IID == null'
+      when: manual
+  allow_failure: true
+
+.deploy-template:
+  stage: deploy
+  image: docker:stable
+  tags:
+    - runner-react
+  before_script:
+    - echo "${AND_DOCKER_REGISTRY_RW_PASS}" | docker login -u ${AND_REGESTRY_USER_RW} ${AND_DOCKER_REGISTRY_NAME} --password-stdin
+    - docker stop ${CI_PROJECT_NAME} || true
+    - docker rm -v -f ${CI_PROJECT_NAME} || true
+    - docker pull ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  script:
+    - docker run -d --restart=always --name ${CI_PROJECT_NAME}
+      --volume /opt/my_care/nginx/www/mycare-dev.astondevs.ru/html/files/:/app
+      --publish 8084:8080
+      --network my_care
+      --user=101:101
+      ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  after_script:
+    - docker system prune -af --filter "label!=keep"
+  dependencies: []
+  resource_group: ${CI_ENVIRONMENT_SLUG}
+
+Deploy:dev:
+  extends: .deploy-template
+  variables:
+    DOCKER_HOST: tcp://172.17.1.36:2375
+  environment:
+    name: dev
+  only:
+    - develop
+
+Deploy:test:
+  when: manual
+  extends: .deploy-template
+  variables:
+    DOCKER_HOST: tcp://172.17.1.83:2375
+  environment:
+    name: test
+  only:
+    - release
+
+Deploy:prod:
+  extends: .deploy-template
+  variables:
+    DOCKER_HOST: tcp://172.17.1.61:2375
+  environment:
+    name: prod
+  only:
+    - main
+  when: manual
+
+Deploy:feature2dev:
+  extends: .deploy-template
+  variables:
+    DOCKER_HOST: tcp://172.17.1.36:2375
+  environment:
+    name: dev
+  except:
+    - main
+    - develop
+    - release
+  when: manual
+  allow_failure: true
+
+# Auto_merge:develop2release:
+#   stage: auto_merge
+#   tags:
+#     - runner-react
+#   image: docker:git
+#   script:
+#     - echo "Auto merge from develop to release"
+#     - git config --global user.email "mycare@astondevs.ru"
+#     - git config --global user.name "MyCare"
+#     - git checkout release
+#     - git merge origin/develop --no-ff -m "Automated merge from develop to release"
+#     - git remote set-url origin "https://oauth2:$ACCESS_TOKEN@git.astondevs.ru/$CI_PROJECT_PATH.git"
+#     - git push origin release
+#   only:
+#     - develop

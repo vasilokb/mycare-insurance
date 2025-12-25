@@ -1,0 +1,53 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_insurance_claims_table
+      author: Pavel_Zhykhar
+      changes:
+        - sqlFile:
+            path: db\changelog\v1.0\sql\add-document-type-enum.sql
+
+        - createTable:
+            tableName: insurance_claims
+            columns:
+              - column:
+                  name: claim_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: property_insurance_id
+                  type: UUID
+              - column:
+                  name: claim_amount
+                  type: DECIMAL(13,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description_of_damage
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date_of_incident
+                  type: DATE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date_of_claim
+                  type: DATETIME
+                  constraints:
+                    nullable: false
+              - column:
+                  name: claim_status
+                  type: DocumentType
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reason_for_rejection
+                  type: TEXT
+        - addForeignKeyConstraint:
+            constraintName: fk_property_insurance
+            baseTableName: insurance_claims
+            baseColumnNames: property_insurance_id
+            referencedTableName: property_insurance
+            referencedColumnNames: property_insurance_id

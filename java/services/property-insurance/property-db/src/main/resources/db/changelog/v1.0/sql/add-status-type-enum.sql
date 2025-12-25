@@ -1,0 +1,1 @@
+CREATE TYPE property_service.Status AS ENUM ('PENDING', 'SUCCESS', 'ERROR');

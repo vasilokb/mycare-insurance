@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: csi-driver
+  namespace: argocd
+
+spec:
+  project: infrastructure
+  source:
+    repoURL: https://git.astondevs.ru/aston/my-care/mycare-insurance/java/infra/vault.git
+    targetRevision: vault-k8s
+    path: secrets-store-csi-driver
+    helm:
+      valueFiles:
+        - values.yaml
+        
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: vault
+

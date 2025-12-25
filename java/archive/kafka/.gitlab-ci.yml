@@ -1,0 +1,32 @@
+stages:
+  - deploy
+
+.deploy-template:
+  stage: deploy
+  image: docker:cli
+  variables:
+    DOCKER_HOST: tcp://${SERVER_IP}:2375
+  before_script:
+    - mkdir -p env
+    - cp "$KAFKA_ENV" env/kafka.env
+  script:
+    - docker compose up -d
+
+deploy:dev:
+  extends: .deploy-template
+  tags:
+    - dev-java-runner
+  environment:
+    name: dev
+  only:
+    - develop
+
+deploy:prod:
+  extends: .deploy-template
+  tags:
+    - prod-java-runner
+  environment:
+    name: prod
+  only:
+    - main
+  when: manual

@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-deployment
+  namespace: {{ .Values.mycareFrontend.namespace }}
+  labels:
+    app: {{ .Release.Name }}-app
+  annotations:
+    deployment.kubernetes.io/revision: "1"
+spec:
+  replicas: {{ .Values.mycareFrontend.replicas }}
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-app
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-app
+    spec:
+      imagePullSecrets:
+        - name: cr.yandex
+      nodeSelector:
+        node-role.kubernetes.io/worker: "true"
+      containers:
+        - name: {{ .Release.Name }}-container
+          image: {{ .Values.mycareFrontend.image.repository }}:{{ .Values.mycareFrontend.image.tag }}
+          imagePullPolicy: {{ .Values.mycareFrontend.image.PullPolicy }}
+          ports:
+            - containerPort: {{ .Values.mycareFrontend.containerPort }}
+          resources:
+            requests:
+              cpu: {{ .Values.mycareFrontend.requests.cpu }}
+              memory: {{ .Values.mycareFrontend.requests.memory }}
+            limits:
+              cpu: {{ .Values.mycareFrontend.limits.cpu }}
+              memory: {{ .Values.mycareFrontend.limits.memory }}
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}-configmap
+          volumeMounts:
+            - name: {{ .Release.Name }}-configmap
+              mountPath: /etc/nginx/conf.d
+      securityContext:
+        runAsUser: 0
+      volumes:
+        - name: {{ .Release.Name }}-configmap
+          configMap:
+            name: {{ .Release.Name }}-configmap
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  minReadySeconds: 10
+  progressDeadlineSeconds: 600
+  revisionHistoryLimit: 10

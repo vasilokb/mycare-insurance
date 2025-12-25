@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-constraint-to-travel-claim
+      author: Igor Borzenkov
+      preConditions:
+        - tableExists:
+            tableName: travel_claim
+        - columnExists:
+            tableName: travel_claim
+            columnName: claim_amount
+      changes:
+        - sql:
+            sql: UPDATE travel_claim SET claim_amount = (ABS(claim_amount) +0.1) WHERE claim_amount <= 0
+
+        - sql:
+            sql: ALTER TABLE travel_claim ADD CONSTRAINT claim_amount_positive CHECK (claim_amount > 0)

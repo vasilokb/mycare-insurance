@@ -1,0 +1,21 @@
+.link-block {
+  font-size: 25px;
+}
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.main {
+  flex-grow: 1;
+  justify-content: center;
+}
+
+
+.link {
+  display: inline-block;
+  padding: 5px;
+  font-size: 20px;  
+}

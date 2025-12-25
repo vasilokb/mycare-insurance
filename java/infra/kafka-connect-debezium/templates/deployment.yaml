@@ -1,0 +1,56 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Chart.Name }}
+  labels:
+    app: {{ .Chart.Name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Chart.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Chart.Name }}
+    spec:
+      containers:
+      - name: connect
+        image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+        env:
+        - name: BOOTSTRAP_SERVERS
+          value: {{ .Values.kafka.bootstrapServers | quote }}
+        - name: GROUP_ID
+          value: {{ .Values.config.groupId | quote }}
+        - name: CONFIG_STORAGE_TOPIC
+          value: {{ .Values.config.configStorageTopic | quote }}
+        - name: OFFSET_STORAGE_TOPIC
+          value: {{ .Values.config.offsetStorageTopic | quote }}
+        - name: STATUS_STORAGE_TOPIC
+          value: {{ .Values.config.statusStorageTopic | quote }}
+        - name: CONFIG_STORAGE_REPLICATION_FACTOR
+          value: {{ .Values.config.configStorageReplicationFactor | quote }}
+        - name: OFFSET_STORAGE_REPLICATION_FACTOR
+          value: {{ .Values.config.offsetStorageReplicationFactor | quote }}
+        - name: STATUS_STORAGE_REPLICATION_FACTOR
+          value: {{ .Values.config.statusStorageReplicationFactor | quote }}
+        - name: KEY_CONVERTER
+          value: "org.apache.kafka.connect.json.JsonConverter"
+        - name: VALUE_CONVERTER
+          value: "org.apache.kafka.connect.json.JsonConverter"
+        ports:
+        - containerPort: 8083
+        resources:
+          {{- toYaml .Values.resources | nindent 12 }}
+        livenessProbe:
+          httpGet:
+            path: /connectors
+            port: 8083
+          initialDelaySeconds: 60
+          periodSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /connectors
+            port: 8083
+          initialDelaySeconds: 30
+          periodSeconds: 10

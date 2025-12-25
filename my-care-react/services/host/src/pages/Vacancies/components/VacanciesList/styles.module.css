@@ -1,0 +1,93 @@
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+.card {
+  flex: 1 1 calc(50% - 32px);
+  box-sizing: border-box;
+  padding: 16px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  margin: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: flex-basis 0.3s;
+}
+
+@media (max-width: 600px) {
+  .card {
+    flex: 1 1 100%;
+  }
+}
+
+.card.expanded {
+  flex: 1 1 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.short_description {
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.paragraph {
+  margin-bottom: 5px;
+}
+
+/* .paragraph_tg{
+  width: 18px; 
+  height: 18px;
+  vertical-align: middle;
+} */
+
+.paragraph_tg strong {
+  font-weight: bold;
+}
+
+.paragraph strong {
+  font-weight: bold;
+}
+
+.expandedContent {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.column {
+  flex: 1 1 48%;
+}
+
+@media (max-width: 600px) {
+  .column {
+    flex: 1 1 100%;
+  }
+}
+
+.buttonShowMore {
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.button {
+  display: flex;
+  justify-content: center;
+}
+
+
+.hidden {
+  display: none;
+}

@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: generate_agreement_number
+      author: Aleksandr_Bratchin
+      changes:
+        - sqlFile:
+            path: db/changelog/v1.0/sql/generate-agreement-number.sql
+            splitStatements: false

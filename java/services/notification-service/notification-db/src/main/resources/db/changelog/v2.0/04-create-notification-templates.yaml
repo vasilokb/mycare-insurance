@@ -1,0 +1,74 @@
+databaseChangeLog:
+  - changeSet:
+      id: v2.0-create-notification-templates
+      author: Ivan Sergienko
+      changes:
+        - createTable:
+            tableName: notification_templates
+            schemaName: notification_service
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: template_key
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: channel_type
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: text
+              - column:
+                  name: subject_template
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: body_template
+                  type: text
+                  constraints:
+                    nullable: false
+              - column:
+                  name: is_active
+                  type: boolean
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: version
+                  type: int
+                  defaultValueNumeric: "0"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+
+        - addUniqueConstraint:
+            tableName: notification_templates
+            schemaName: notification_service
+            columnNames: template_key
+            constraintName: uk_notification_templates_key
+
+        - createIndex:
+            tableName: notification_templates
+            schemaName: notification_service
+            indexName: idx_notification_templates_key_active
+            columns:
+              - column:
+                  name: template_key
+              - column:
+                  name: is_active

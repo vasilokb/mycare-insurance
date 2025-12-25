@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-value_enum-to-auto-claim
+      author: Artyom Karpuk
+      changes:
+        - sqlFile:
+            path: ${CHANGELOG_DIR}/v1.0/sql/add-value_enum-to-auto-claim.sql
+

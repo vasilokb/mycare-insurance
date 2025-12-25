@@ -1,0 +1,71 @@
+stages:
+  - build
+  - deploy
+
+# Этап сборки для всех сервисов
+Build:
+  stage: build
+  image: node:20.12.1
+  script:
+    - npm ci  # Установка зависимостей
+    # Сборка всех сервисов (build в корне)
+    - npm run build -w header
+    - npm run build -w auth
+    - npm run build -w insurance
+    - npm run build -w corporate-insurance
+    - npm run build -w admin-panel
+    - npm run build -w private-cabinet
+    - npm run build -w host
+  artifacts:
+    paths:
+      - build  # Сохраняем артефакты сборки (всю папку build)
+
+# Шаблон для деплоя
+.deploy-template:
+  stage: deploy
+  image: docker:stable
+  tags:
+    - runner-react
+  before_script:
+    - echo "${AND_DOCKER_REGISTRY_RW_PASS}" | docker login -u ${AND_REGESTRY_USER_RW} ${AND_DOCKER_REGISTRY_NAME} --password-stdin
+    - docker stop ${CI_PROJECT_NAME} || true
+    - docker rm -v -f ${CI_PROJECT_NAME} || true
+  script: |
+    # Пример команды деплоя для каждого сервиса
+    docker pull ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+
+    docker run -d --restart=always --name ${CI_PROJECT_NAME} \
+      --volume /opt/my_care/nginx/www/mycare-dev.astondevs.ru/html/files/:/app \
+      --publish ${PORT}:8080 \
+      --network my_care \
+      --user=101:101 \
+      ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  after_script:
+    - docker system prune -af --filter "label!=keep"
+
+# Деплой для каждого сервиса
+Deploy:services:
+  stage: deploy
+  script:
+    # Получаем список всех сервисов в папке services
+    - SERVICES=$(ls -d services/*/)
+
+    # Для каждого сервиса выполняем деплой
+    - |
+      for service in $SERVICES; do
+        SERVICE_NAME=$(basename $service)
+        SERVICE_PORT=$((8080 + COUNTER))
+        COUNTER=$((COUNTER + 1))
+        
+        echo "Deploying $SERVICE_NAME to port $SERVICE_PORT"
+        
+        # Деплой для каждого сервиса
+        docker run -d --restart=always --name ${CI_PROJECT_NAME}-$SERVICE_NAME \
+          --volume /opt/my_care/nginx/www/mycare-dev.astondevs.ru/html/files/:/app \
+          --publish $SERVICE_PORT:8080 \
+          --network my_care \
+          --user=101:101 \
+          ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+      done
+  dependencies:
+    - Build  # Зависит от успешной сборки

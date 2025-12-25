@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-columns-to-house-propety-table
+      author: Alexandr_Vasilev
+      changes:
+        - sqlFile:
+            path: db/changelog/v1.0/sql/add-status-type-enum.sql
+
+        - addColumn:
+            tableName: outbox
+            columns:
+              - column:
+                  name: insurance_status
+                  type: InsuranceStatus
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: Status
+                  constraints:
+                    nullable: false

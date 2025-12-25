@@ -1,0 +1,48 @@
+databaseChangeLog:
+  - changeSet:
+      id: initial_db_schema
+      author: Azimov_Ruslan
+  - include:
+      file: db/changelog/v1.0/01-init-db-schema.yml
+
+  - changeSet:
+      id: generate_agreement_number
+      author: Aleksandr_Bratchin
+  - include:
+      file: db\changelog\v1.0\02-generate-agreement-number.yml
+
+  - changeSet:
+      id: add-default-value-to-date
+      author: Artyom Karpuk
+  - include:
+      file: db/changelog/v1.0/03-add-default-value-to-date.yml
+
+  - changeSet:
+      id: add-constraints-to-risk-insurance
+      author: Artyom Karpuk
+  - include:
+      file: db/changelog/v1.0/04-add-constraints-to-risk-insurance.yml
+
+  - changeSet:
+      id: update_generate_agreement_number
+      author: Artyom Karpuk
+  - include:
+      file: db\changelog\v1.0\05-update-generate-agreement-number.yml
+
+  - changeSet:
+      id: alter_document_type_enum
+      author: Egor Zolin
+  - include:
+      file: db\changelog\v1.0\06-alter-document-type-enum.yml
+
+  - changeSet:
+      id: add-positive-constraints-to-risk-insurance
+      author: Igor Borzenkov
+  - include:
+      file: db/changelog/v1.0/07-add-positive-constraints-to-risk-insurance.yml
+
+  - changeSet:
+      id: add-positive-constraints-to-risk-insurance-claim
+      author: Igor Borzenkov
+  - include:
+      file: db/changelog/v1.0/08-add-positive-constraints-to-risk-insurance-claim.yml

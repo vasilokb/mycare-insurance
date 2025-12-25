@@ -1,0 +1,42 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-columns-to-property-insurance-table
+      author: Artyom Karpuk
+      changes:
+        - addDefaultValue:
+              tableName: property_insurance
+              columnName: creation_date
+              defaultValueComputed: CURRENT_TIMESTAMP
+        - addColumn:
+            tableName: property_insurance
+            columns:
+              - column:
+                  name: risks_theft
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: risks_fire
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: risks_flooding
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: risks_disasters
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: documents
+                  type: text
+                  defaultValue: ''
+                  constraints:
+                    nullable: false

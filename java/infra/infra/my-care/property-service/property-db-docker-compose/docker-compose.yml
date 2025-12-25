@@ -1,0 +1,29 @@
+version: '3.8'
+services:
+  property_db:
+    image: postgres:16.3-alpine
+    container_name: property_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: property_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+    ports:
+      - "5435:5432"
+    volumes:
+      - "property_db:/var/lib/postgresql/data"
+      - "./init-scripts:/docker-entrypoint-initdb.d"
+    networks:
+      - my_care
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -d property_db -U admin" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+volumes:
+  property_db:
+    name: property_db
+networks:
+  my_care:
+    name: my_care
+    external: false

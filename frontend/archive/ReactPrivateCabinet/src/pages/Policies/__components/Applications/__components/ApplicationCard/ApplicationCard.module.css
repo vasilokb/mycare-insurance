@@ -1,0 +1,47 @@
+.article {
+  position: relative;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  min-height: 280px;
+
+  & > *:not(.header) {
+    padding: 1rem 2rem;
+  }
+
+}
+
+.info {
+  padding-inline: 10px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  & > li > p:last-of-type {
+    display: inline-block;
+    padding: 6px;
+    border-radius: 10px;
+    background-color: rgb(189 180 190 / 50%);
+    opacity: .9;
+
+  }
+
+  @media (width <= 1020px) {
+    display: inline-block;
+    width: 80%;
+  }
+}
+
+.text-container {
+  display: flex;
+  gap: 5px;
+}
+
+.long-text {
+  display: inline-block;
+  text-wrap: nowrap;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+}

@@ -1,0 +1,2 @@
+FROM grafana/promtail:latest
+COPY ./promtail/promtail.yml /etc/promtail/promtail.yml

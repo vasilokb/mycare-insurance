@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - changeSet:
+      id: v2.0-drop-old-client-pref-index
+      author: Ivan Sergienko
+      comment: "Removing a non-unique index before creating a unique one"
+      changes:
+        - dropIndex:
+            indexName: idx_client_prefs_client_channel
+            schemaName: notification_service
+            tableName: client_channel_preferences
+      preConditions:
+        - onFail: MARK_RAN
+        - indexExists:
+            indexName: idx_client_prefs_client_channel
+            tableName: client_channel_preferences
+            schemaName: notification_service
+
+  - changeSet:
+      id: v2.0-add-unique-client-pref-constraint
+      author: Ivan Sergienko
+      comment: "Ensures data integrity: 1 channel per 1 client"
+      changes:
+        - addUniqueConstraint:
+            tableName: client_channel_preferences
+            schemaName: notification_service
+            columnNames: client_id, channel_type
+            constraintName: uk_client_channel_prefs

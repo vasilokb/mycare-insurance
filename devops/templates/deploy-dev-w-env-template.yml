@@ -1,0 +1,16 @@
+.deploy-dev-w-env-template:
+  variables:
+    DOCKER_HOST: tcp://172.17.1.36:2375
+  environment:
+    name: dev
+  before_script:
+    - echo "${AND_DOCKER_REGISTRY_RW_PASS}" | docker login -u ${AND_REGESTRY_USER_RW} ${AND_DOCKER_REGISTRY_NAME} --password-stdin
+    - docker stop ${CI_PROJECT_NAME} || true
+    - docker rm -v -f ${CI_PROJECT_NAME} || true
+    - docker pull ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  script:
+    - docker run -d --restart=always --name ${CI_PROJECT_NAME}
+      --env-file ${ENV_develop}
+      --publish 7001:9000
+      --network my_care
+      ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}

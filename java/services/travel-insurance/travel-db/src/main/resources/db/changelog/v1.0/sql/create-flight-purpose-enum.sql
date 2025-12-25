@@ -1,0 +1,1 @@
+CREATE TYPE travel_service.FlightPurpose AS ENUM ('AON', 'AWORK', 'COMMERC', 'TRAIN');

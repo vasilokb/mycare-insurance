@@ -1,0 +1,279 @@
+stages:
+  - build
+  - test
+  - package
+  - docker
+  - deploy
+  - migration
+
+default:
+  tags:
+    - dev-java-runner
+
+variables:
+  GRADLE_ARGS: |
+    -PnexusUsername=$NEXUS_MYCARE_USER -PnexusPassword=$NEXUS_MYCARE_PASSWD
+    --quiet
+    -Dorg.gradle.daemon=false
+    -g ${CI_PROJECT_DIR}/.gradle
+  DB_MIGRATION_PARAMS: |
+    --changeLogFile=${CHANGELOG_DIR}/${CHANGELOG_FILE}
+    --url=${DATASOURCE_URL}?currentSchema=${DEFAULT_SCHEMA}
+    --username=${POSTGRES_USER}
+    --password=${POSTGRES_PASSWORD}
+    --liquibaseSchemaName=${MIGRATION_SCHEMA}
+
+.build-template:
+  image: gradle:8-jdk17
+  stage: build
+  script:
+    - gradle $GRADLE_ARGS clean assemble
+
+build:dev:
+  extends: .build-template
+  environment:
+    name: dev
+  only:
+    - develop
+    - merge_requests
+
+build:prod:
+  extends: .build-template
+  tags:
+    - prod-java-runner
+  environment:
+    name: prod
+  only:
+    - main
+
+.test-template:
+  image: gradle:8-jdk17
+  stage: test
+  variables:
+    DOCKER_TLS_CERTDIR: ''
+    DOCKER_HOST: tcp://${SERVER_IP}:2375
+    DOCKER_DRIVER: overlay2
+  script:
+    - gradle $GRADLE_ARGS test sonarqube
+      -Dsonar.projectKey=my-care-risk-sonar
+      -Dsonar.projectName=${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+      -Dsonar.projectVersion=0.0.1
+      -Dsonar.links.ci=$CI_PIPELINE_URL
+      -Dsonar.login=$SONAR_LOGIN
+      -Dsonar.host.url=$SONAR_HOST_URL
+      -Dsonar.coverage.jacoco.xmlReportPaths=${CI_BUILDS_DIR}/${CI_PROJECT_PATH}/risks-impl/build/reports/jacoco/test/jacocoTestReport.xml
+      -Dsonar.qualitygate.wait=false
+      -Dsonar.exclusions=**/mapper/**,**/dto/**,**/controller/**,**/config/**,**/util/**,**/*Main*
+    - cat risks-impl/build/reports/jacoco/html/index.html | grep -o 'Total[^%]*%' | sed 's/<.*>/ /; s/Total/Tests Coverage Total:/' || true
+  coverage: /Tests Coverage Total:\s*([^%]+)/
+  allow_failure: false
+
+test:dev:
+  extends: .test-template
+  environment:
+    name: dev
+  dependencies:
+    - build:dev
+  only:
+    - develop
+    - merge_requests
+
+test:prod:
+  extends: .test-template
+  tags:
+    - prod-java-runner
+  environment:
+    name: prod
+  dependencies:
+    - build:prod
+  only:
+    - main
+
+.package-template:
+  image: gradle:8-jdk17
+  stage: package
+  script:
+    - gradle $GRADLE_ARGS bootJar
+  artifacts:
+    expire_in: 30 min
+    paths:
+      - risks-impl/build/libs/*.jar
+
+package:dev:
+  extends: .package-template
+  environment:
+    name: dev
+  only:
+    - develop
+
+package:prod:
+  extends: .package-template
+  tags:
+    - prod-java-runner
+  environment:
+    name: prod
+  only:
+    - main
+
+.docker-template:
+  image: docker:stable
+  stage: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ''
+    DOCKER_HOST: tcp://${SERVER_IP}:2375
+    DOCKER_DRIVER: overlay2
+  script:
+    - echo "${AND_DOCKER_REGISTRY_RW_PASS}" | docker login -u ${AND_REGESTRY_USER_RW} ${AND_DOCKER_REGISTRY_NAME} --password-stdin
+    - docker build --tag ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG} .
+    - docker push ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+
+docker:dev:
+  extends: .docker-template
+  environment:
+    name: dev
+  dependencies:
+    - package:dev
+  only:
+    - develop
+
+docker:prod:
+  extends: .docker-template
+  tags:
+    - prod-java-runner
+  environment:
+    name: prod
+  dependencies:
+    - package:prod
+  only:
+    - main
+
+.deploy-template:
+  image: docker:stable
+  stage: deploy
+  variables:
+    DOCKER_HOST: tcp://${SERVER_IP}:2375
+  before_script:
+    - echo "${AND_DOCKER_REGISTRY_RW_PASS}" | docker login -u ${AND_REGESTRY_USER_RW} ${AND_DOCKER_REGISTRY_NAME} --password-stdin
+    - docker stop ${CI_PROJECT_NAME} || true
+    - docker rm -v -f ${CI_PROJECT_NAME} || true
+    - docker pull ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  script:
+    - docker run -d
+      --restart=always
+      --name ${CI_PROJECT_NAME}
+      --env-file ${RISK_ENV}
+      --env "SERVER_IP=${SERVER_IP}"
+      --publish 7008:8088
+      --network my_care
+      ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  after_script:
+    - docker system prune -af --filter "label!=keep"
+  resource_group: ${CI_ENVIRONMENT_SLUG}
+
+deploy:dev:
+  extends: .deploy-template
+  environment:
+    name: dev
+  only:
+    - develop
+
+deploy:prod:
+  extends: .deploy-template
+  tags:
+    - prod-java-runner
+  environment:
+    name: prod
+  only:
+    - main
+  when: manual
+
+.migration-template:
+  image: liquibase/liquibase:4.5.0
+  stage: migration
+  before_script:
+    - mkdir -p ${CHANGELOG_DIR}
+    - cp -r ${RESOURCES_DIR}/${CHANGELOG_DIR}/* ${CHANGELOG_DIR}
+
+.migration_verify-template:
+  extends: .migration-template
+  script:
+    - liquibase $DB_MIGRATION_PARAMS status --verbose
+    - liquibase $DB_MIGRATION_PARAMS validate
+  allow_failure: false
+
+migration_clearChecksums:dev:
+  extends: .migration-template
+  script:
+    - liquibase $DB_MIGRATION_PARAMS clearCheckSums
+  environment:
+    name: dev
+  when: manual
+  only:
+    refs:
+      - develop
+      - merge_requests
+
+migration_verify:dev:
+  extends: .migration_verify-template
+  environment:
+    name: dev
+  only:
+    - develop
+    - merge_requests
+
+migration_verify:prod:
+  extends: .migration_verify-template
+  tags:
+    - prod-java-runner
+  environment:
+    name: prod
+  only:
+    - main
+
+.migration_update-template:
+  extends: .migration-template
+  script:
+    - liquibase $DB_MIGRATION_PARAMS update
+
+migration_update:dev:
+  extends: .migration_update-template
+  environment:
+    name: dev
+  needs: ["migration_verify:dev"]
+  only:
+    - develop
+
+migration_update:prod:
+  extends: .migration_update-template
+  tags:
+    - prod-java-runner
+  environment:
+    name: prod
+  needs: ["migration_verify:prod"]
+  only:
+    - main
+
+.migration_rollback-template:
+  extends: .migration-template
+  script:
+    - liquibase $DB_MIGRATION_PARAMS rollbackCount $COUNT
+
+migration_rollback:dev:
+  extends: .migration_rollback-template
+  environment:
+    name: dev
+  needs: ["migration_verify:dev"]
+  when: manual
+  only:
+    - develop
+
+migration_rollback:prod:
+  extends: .migration_rollback-template
+  tags:
+    - prod-java-runner
+  environment:
+    name: prod
+  needs: ["migration_verify:prod"]
+  when: manual
+  only:
+    - main

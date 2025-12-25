@@ -1,0 +1,8 @@
+gateway:
+    client_id: ${GATEWAY_CLIENT}
+    client_secret: ${GATEWAY_SECRET}
+    host: ${GATEWAY_HOST}
+user-data:
+    host: ${USER_DATA_HOST}
+keycloak:
+    host: ${KEYCLOAK_HOST}

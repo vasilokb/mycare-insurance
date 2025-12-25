@@ -1,0 +1,51 @@
+import { Box, Typography } from '@mui/material';
+import { AnimatePresence, motion } from 'framer-motion';
+import { FC, useState } from 'react';
+
+import { TabList } from 'shared/ui';
+import { claimTabs } from 'shared/utils/getClaimsTabs';
+import AutoList from './policies/AutoList';
+import DmsList from './policies/DmsList';
+import PropertyList from './policies/PropertyList';
+import RiskList from './policies/RiskList';
+import TravelList from './policies/TravelList';
+
+const motionProps = {
+  initial: { x: -200, opacity: 0 },
+  exit: { x: 400, opacity: 0 },
+  animate: { x: 0, opacity: 1 },
+  transition: { type: 'spring', duration: 0.6 },
+};
+
+const tabComponents: Record<string, FC> = {
+  auto: AutoList,
+  dms: DmsList,
+  property: PropertyList,
+  travel: TravelList,
+  risk: RiskList,
+};
+
+const Policies: FC = () => {
+  const [activeTab, setActiveTab] = useState(claimTabs[0]?.to);
+  const CurrentComponent = tabComponents[activeTab] || null;
+
+  return (
+    <>
+      <Typography variant='h4'>Мои полисы</Typography>
+      <br />
+      <TabList activeTab={activeTab} setActiveTab={setActiveTab} tabs={claimTabs} />
+      <br />
+      <Box sx={{ maxWidth: 'max-content' }}>
+        <AnimatePresence mode='popLayout'>
+          {CurrentComponent && (
+            <motion.div {...motionProps} key={activeTab}>
+              <CurrentComponent />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </Box>
+    </>
+  );
+};
+
+export default Policies;

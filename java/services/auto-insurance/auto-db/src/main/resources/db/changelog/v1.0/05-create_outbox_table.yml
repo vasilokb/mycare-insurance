@@ -1,0 +1,55 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_outbox_table
+      author: Igor Borzenkov
+      changes:
+        - sqlFile:
+            path: db/changelog/v1.0/sql/created_enum_outboxstatus.sql
+        - sql:
+            sql: DROP TABLE IF EXISTS outbox
+        - createTable:
+            tableName: outbox
+            columns:
+              - column:
+                  name: outbox_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: topic
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: payload
+                  type: jsonb
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: status
+                  type: outbox_status
+                  defaultValue: 'PENDING'
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: processed_at
+                  type: timestamp
+
+              - column:
+                  name: retry_count
+                  type: int
+                  defaultValue: '0'
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false

@@ -1,0 +1,68 @@
+databaseChangeLog:
+  - changeSet:
+      id: v2.0-create-notification-attempts
+      author: Ivan Sergienko
+      changes:
+        - createTable:
+            tableName: notification_attempts
+            schemaName: notification_service
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: task_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: channel_type
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: recipient_address
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: template_key_used
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rendered_body_hash
+                  type: varchar(64)
+              - column:
+                  name: status
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: error_message
+                  type: text
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableSchemaName: notification_service
+            baseTableName: notification_attempts
+            baseColumnNames: task_id
+            constraintName: fk_attempts_task_id
+            referencedTableSchemaName: notification_service
+            referencedTableName: notification_tasks
+            referencedColumnNames: id
+
+        - createIndex:
+            tableName: notification_attempts
+            schemaName: notification_service
+            indexName: idx_notification_attempts_task_id
+            columns:
+              - column:
+                  name: task_id

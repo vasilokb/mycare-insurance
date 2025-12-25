@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: modify_address_columns
+      author: Pavel_Zhykhar
+      changes:
+        - modifyDataType:
+            tableName: address
+            columnName: region
+            newDataType: VARCHAR(40)
+        - modifyDataType:
+            tableName: address
+            columnName: district
+            newDataType: VARCHAR(40)
+        - modifyDataType:
+            tableName: address
+            columnName: city
+            newDataType: VARCHAR(40)
+        - modifyDataType:
+            tableName: address
+            columnName: street
+            newDataType: VARCHAR(40)
+        - modifyDataType:
+            tableName: address
+            columnName: house_number
+            newDataType: VARCHAR(10)
+        - modifyDataType:
+            tableName: address
+            columnName: build_number
+            newDataType: VARCHAR(10)
+        - modifyDataType:
+            tableName: address
+            columnName: apartment_number
+            newDataType: VARCHAR(10)

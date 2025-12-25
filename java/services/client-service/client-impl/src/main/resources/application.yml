@@ -1,0 +1,172 @@
+server:
+  port: ${SERVER_PORT}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  tracing:
+    enabled: true
+    sampling:
+      probability: ${SAMPLER_PROBABILITY:1.0}
+    baggage:
+      enabled: true
+      remote-fields:
+        - correlation-id
+        - client-id
+        - user-agent
+        - ip-address
+      correlation:
+        fields:
+          - correlation-id
+          - client-id
+          - user-agent
+          - ip-address
+    propagation:
+      type: W3C
+  zipkin:
+    tracing:
+      endpoint: "http://zipkin:${ZIPKIN_PORT:9411}/api/v2/spans"
+
+spring:
+  application:
+    name: ${APPLICATION_NAME}
+  web:
+    resources:
+      add-mappings: false
+  datasource:
+    url: ${DATASOURCE_URL}
+    username: ${DATASOURCE_USERNAME}
+    password: ${DATASOURCE_PASSWORD}
+    driver-class-name: ${DATASOURCE_DRIVER}
+  liquibase:
+    enabled: ${MIGRATION_ENABLED}
+    change-log: ${CHANGELOG_DIR}/${CHANGELOG_FILE}
+    default-schema: ${DEFAULT_SCHEMA}
+    liquibase-schema: ${MIGRATION_SCHEMA}
+  jpa:
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        show_sql: ${SHOW_SQL}
+        format_sql: ${SHOW_SQL}
+        default_schema: ${DEFAULT_SCHEMA}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    producer:
+      key-serializer: ${KAFKA_PRODUCER_KEY_SERIALIZER}
+      value-serializer: ${KAFKA_PRODUCER_VALUE_SERIALIZER}
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP_ID}
+      key-deserializer: ${KAFKA_CONSUMER_KEY_DESERIALIZER}
+      value-deserializer: ${KAFKA_CONSUMER_VALUE_DESERIALIZER}
+    properties:
+      spring.json.trusted.packages: ru.astondevs.mycare.kafka.dto
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://${SERVER_IP}:${EUREKA_PORT}/eureka
+  instance:
+    prefer-ip-address: true
+
+keycloak:
+  url: http://${SERVER_IP}:${KEYCLOAK_PORT}
+  realm: ${KEYCLOAK_REALM}
+  client-id: ${KEYCLOAK_CLIENT_ID}
+  client-secret: ${KEYCLOAK_CLIENT_SECRET}
+  token-url: http://${DNS:localhost}:${KEYCLOAK_PORT}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/token
+  user-info-url: http://${DNS:localhost}:${KEYCLOAK_PORT}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/userinfo
+  callback-auth-url: http://${SERVER_IP}:${PUBLISH_PORT:${SERVER_PORT}}/api/v1/user-service/auth/callback
+  admin:
+    username: ${KEYCLOAK_USERNAME}
+    password: ${KEYCLOAK_PASSWORD}
+
+logging:
+  level:
+    feign: DEBUG
+    okhttp3: DEBUG
+    httpclient: DEBUG
+
+mycare:
+  kafka:
+    producer:
+      topic-names:
+        user_block_message: ${CLIENT_BLOCK_MESSAGE_TOPIC}
+        client_events: ${CLIENT_EVENTS}
+    consumer:
+      topic-names:
+        block: block-events
+
+security:
+  cookie:
+    secure: ${SECURE_COOKIE}
+
+app:
+  kafka:
+    topics:
+      client-events: ${CLIENT_EVENTS}
+      client-events-dlt: ${CLIENT_EVENTS_DLT}
+
+starter:
+  kafka:
+    topic-creation-enabled: true
+    consumer:
+      enabled: true
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+      group-id: ${KAFKA_CONSUMER_GROUP_ID}
+      auto-offset-reset: latest
+      isolation-level: read_committed
+      max-poll-records: 50
+      max-poll-interval-ms: 300000
+      fetch-min-bytes: 1
+      fetch-max-bytes: 52428800
+      auto-commit-interval-ms: 5000
+      dlt:
+        topic-suffix: .DLT
+        max-attempts: 7
+        backoff-type: exponential
+        initial-interval: 2000
+        multiplier: 2.0
+        max-interval: 30000
+        non-retryable-exceptions:
+          - ru.astondevs.mycare.exception.kafka.MissingOutboxIdException
+          - ru.astondevs.mycare.exception.kafka.OutboxEventSerializationException
+          - com.fasterxml.jackson.core.JsonProcessingException
+    topics:
+      - name: ${CLIENT_EVENTS}
+        enabled: true
+        partitions: 3
+        replicas: 3
+        configs:
+          min.insync.replicas: "2"
+          retention.ms: "-1"
+          cleanup.policy: "delete"
+      - name: ${CLIENT_EVENTS_DLT}
+        enabled: true
+        partitions: 3
+        replicas: 3
+        configs:
+          min.insync.replicas: "2"
+          retention.ms: "-1"
+          cleanup.policy: "delete"
+      - name: ${CLIENT_BLOCK_MESSAGE_TOPIC}
+        enabled: true
+        partitions: 3
+        replicas: 3
+        configs:
+          min.insync.replicas: "2"
+          retention.ms: "604800000"
+          cleanup.policy: "delete"
+    mdc:
+      enabled: true
+      keys:
+        - "correlation-id"
+        - "client-id"
+        - "user-agent"
+        - "ip-address"
+        - "traceparent"
+        - "outbox_id"
+

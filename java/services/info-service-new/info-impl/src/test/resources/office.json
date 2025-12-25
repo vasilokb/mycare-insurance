@@ -1,0 +1,28 @@
+{
+  "officeName": "Офис на Немиге",
+  "street": "Немига",
+  "houseNumber": "10",
+  "buildNumber": "к4",
+  "floor": "22",
+  "apartmentNumber": "85",
+  "geoLat": 55.751244,
+  "geoLon": 37.618423,
+  "phoneNumber": "3238966",
+  "email": "mycare@mail.ru",
+  "startTimeWeekday": "09:00:00",
+  "endTimeWeekday": "18:00:00",
+  "lunchStartWeekday": "12:00:00",
+  "lunchEndWeekday": "13:00:00",
+  "startTimeWeekend": "10:00:00",
+  "endTimeWeekend": "17:00:00",
+  "lunchStartWeekend": "12:00:00",
+  "lunchEndWeekend": "13:00:00",
+  "workDays": "SIX_ONE",
+  "photoUrl": "string",
+  "updateCityDto": {
+    "name": "Минск",
+    "country": "Беларусь",
+    "region": "Минская область",
+    "district": "Минский район"
+  }
+}

@@ -1,0 +1,116 @@
+databaseChangeLog:
+  - changeSet:
+      id: rename-columns-in-representatives
+      author: aleksandr zuev
+      changes:
+        - renameColumn:
+            tableName: representatives
+            oldColumnName: claim_speсialist_cc
+            newColumnName: claim_specialist_cc
+            columnDataType: uuid
+
+        - renameColumn:
+            tableName: representatives
+            oldColumnName: insurance_speсialist_cc
+            newColumnName: insurance_specialist_cc
+            columnDataType: uuid
+
+      rollback:
+        - renameColumn:
+            tableName: representatives
+            oldColumnName: claim_specialist_cc
+            newColumnName: claim_speсialist_cc
+            columnDataType: uuid
+
+        - renameColumn:
+            tableName: representatives
+            oldColumnName: insurance_specialist_cc
+            newColumnName: insurance_speсialist_cc
+            columnDataType: uuid
+
+
+  - changeSet:
+      id: split-representatives-into-companies-employees
+      author: aleksandr zuev
+      changes:
+        - createTable:
+            tableName: companies_employees
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+
+              - column:
+                  name: company_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+                    unique: true
+                    foreignKeyName: fk_companies_employees_company
+                    references: companies(id)
+
+              - column:
+                  name: insurance_specialist_cc
+                  type: uuid
+
+              - column:
+                  name: claim_specialist_cc
+                  type: uuid
+
+              - column:
+                  name: vip_client_manager_cc
+                  type: uuid
+
+        - sql:
+            splitStatements: false
+            sql: |
+              INSERT INTO companies_employees (
+                id, company_id, insurance_specialist_cc, claim_specialist_cc, vip_client_manager_cc
+              )
+              SELECT gen_random_uuid(), company_id, insurance_specialist_cc, claim_specialist_cc, vip_client_manager_cc
+              FROM representatives
+              WHERE insurance_specialist_cc IS NOT NULL
+                 OR claim_specialist_cc IS NOT NULL
+                 OR vip_client_manager_cc IS NOT NULL;
+
+        - dropColumn:
+            columnName: insurance_specialist_cc
+            tableName: representatives
+
+        - dropColumn:
+            columnName: claim_specialist_cc
+            tableName: representatives
+
+        - dropColumn:
+            columnName: vip_client_manager_cc
+            tableName: representatives
+
+      rollback:
+        - addColumn:
+            tableName: representatives
+            columns:
+              - column:
+                  name: insurance_specialist_cc
+                  type: uuid
+              - column:
+                  name: claim_specialist_cc
+                  type: uuid
+              - column:
+                  name: vip_client_manager_cc
+                  type: uuid
+
+        - sql:
+            splitStatements: false
+            sql: |
+              UPDATE representatives r
+              SET insurance_specialist_cc = ce.insurance_specialist_cc,
+                  claim_specialist_cc = ce.claim_specialist_cc,
+                  vip_client_manager_cc = ce.vip_client_manager_cc
+              FROM companies_employees ce
+              WHERE r.company_id = ce.company_id;
+
+        - dropTable:
+            tableName: companies_employees

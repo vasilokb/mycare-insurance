@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: add_address_columns
+      author: Pavel_Zhykhar
+      changes:
+        - addColumn:
+            tableName: address
+            columns:
+              - column:
+                  name: country
+                  type: VARCHAR(40)
+                  constraints:
+                    nullable: false

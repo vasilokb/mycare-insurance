@@ -1,0 +1,32 @@
+stages:
+  - build
+  - deploy
+
+image: maven:latest
+
+cache:
+  paths:
+    - .m2/repository/
+    - target/
+
+variables:
+  GIT_DEPTH: 0
+  MAVEN_ARGS: "-s .m2/settings.xml --batch-mode --no-transfer-progress -Dmaven.plugin.validation=brief -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository"
+
+Build:
+  stage: build
+  tags:
+    - dev-java-runner
+  script:
+    - mvn $MAVEN_ARGS clean package
+
+Deploy:
+  stage: deploy
+  tags:
+    - dev-java-runner
+  script:
+    - mvn $MAVEN_ARGS deploy -DaltDeploymentRepository=nexus::default::https://nexus.astondevs.ru/repository/MyCare-maven/
+  only:
+    - main
+    - develop
+    - release

@@ -1,0 +1,25 @@
+# запуск dms-service в докере ЛОКАЛЬНО
+services:
+  dms-service:
+    build:
+      context: ../../../dms-insurance/
+    container_name: dms-service
+    env_file:
+      - .env
+    environment:
+      - DATASOURCE_URL=jdbc:postgresql://dms_db:5432/dms_db?stringtype=unspecified
+      - SERVER_IP=eureka-server
+    ports:
+      - "7004:8084"
+    networks:
+      - my-care
+    logging:
+      driver: syslog
+      options:
+        syslog-address: "tcp://host.docker.internal:9000"
+        tag: "dms-service"
+
+networks:
+  my-care:
+    name: my_care
+    external: true

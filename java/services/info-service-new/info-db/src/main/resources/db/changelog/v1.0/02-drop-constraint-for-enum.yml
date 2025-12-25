@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: drop-constraint-for-enum
+      author: Ruslan Radevich
+      changes:
+        - sql:
+            sql:
+              ALTER TABLE office DROP CONSTRAINT office_country_code_check;
+              ALTER TABLE office DROP CONSTRAINT office_work_days_check;
+
+
+      

@@ -1,0 +1,16 @@
+services:
+  eureka-service:
+    container_name: eureka-server
+    build:
+      context: ../../../eureka-server/
+    ports:
+      - "8761:8761"
+    env_file:
+      - .env
+    networks:
+      - my-care
+
+networks:
+  my-care:
+    name: my_care
+    external: true

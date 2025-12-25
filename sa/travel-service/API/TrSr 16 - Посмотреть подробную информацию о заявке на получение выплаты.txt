@@ -1,0 +1,730 @@
+
+
+
+Автор Семак Дмитрий
+
+Дата
+
+Описание
+
+	
+Статус
+
+ 	
+
+21.05.2025 
+
+	Создание	
+
+1. Назначения
+
+Данный эндпоинт предназначен для получения подробной информации по заявке на страховую выплату . Пользователи могут просматривать подробную информацию по заявке на выплату, включая дату инцидента, дату подачи заявления, статус заявления и прочие данные.
+
+2. Схема назначения
+@startuml
+title Просмотр подробной информации по заявке на выплату (Путешествия)
+
+autonumber
+
+actor "User" as 1
+boundary "Frontend" as 2
+control "API Gateway" as 3
+participant "TravelService" as 4
+database "DB_Travel_SERVICE" as 5
+
+
+1-> 2: Запрашивает подробную информацию по заявке
+activate 1
+activate 2
+2->> 3: GET /api/v1/travel-service/travel-claim/{travelClaimId}
+activate 3
+3->> 4: GET /api/v1/travel-service/travel-claim/{travelClaimId}
+activate 4
+
+
+alt Валидация пройдена
+4-> 4: Валидация запроса
+    
+
+
+alt Запрос выполнен успешно
+4-> 5: GET /api/v1/travel-service/travel-claim/{travelClaimId}
+activate 5
+5-> 5: Выполнение операции \nSELECT
+        
+
+
+alt Данные найдены
+5 --> 4: Подробная информация по заявке             
+4-->> 3: HTTP 200 OK + Body
+3-->> 2: HTTP 200 OK + Body
+2--> 1: Отображает подробную информацию по заявке
+ 
+       
+else Данные не найдены
+5--> 4: Error Response
+deactivate 5
+4-->> 3: HTTP 404 Not Found + Body
+3-->> 2: HTTP 404 Not Found + Body
+2--> 1: Документ не найден.
+end
+
+
+else Внутренняя ошибка
+4-->> 3: HTTP 500 Internal Server Error + Body
+3-->> 2: HTTP 500 Internal Server Error + Body
+2--> 1: Внутренняя ошибка сервера.
+end
+
+
+else Валидация не пройдена
+4-->> 3: HTTP 400 Bad Request + Body
+deactivate 4
+3-->> 2: HTTP 400 Bad Request + Body
+deactivate 3
+2--> 1: Некорректный запрос. 
+deactivate 2
+end
+deactivate 1
+
+
+@enduml
+
+
+
+
+
+
+
+
+
+
+
+
+
+Method
+
+	
+
+GET
+
+
+
+
+URL to APIGateway
+
+
+	
+/api/v1/travel-service/travel-claim/{travelClaimId}
+
+URL to Service	
+http://172.17.1.36:7007/api/v1/travel-service/travel-claim/{travelClaimId}
+
+
+
+URL Params
+
+	-
+
+
+Параметры конфигурации
+
+	-
+
+
+Атрибут
+
+	-
+
+
+Ссылки
+
+	
+
+UI-8.16 Посмотреть подробную информацию о заявке на получение выплаты
+
+US-8.16 Посмотреть подробную информацию о заявке на получение выплаты
+
+
+
+
+Сервис
+
+	Travel Service
+
+
+Схема БД
+
+	ERD Travel Service
+3. Алгоритм работы
+User начинает процесс, нажимает на кнопку "Подробнее", тем самым отправляя запрос на просмотр подробной информации по заявке на выплату через пользовательский интерфейс.
+Front формирует GET запрос к API Gateway по следующему URL: /api/v1/travel-service/travel-claim/{travelClaimId}. Запрос содержит идентификатор заявления, для которого нужно получить всю подробную информацию.
+API Gateway получает запрос и перенаправляет его на TravelService.
+
+Travel Service получает запрос и проверяет его на валидность. Это включает проверку наличия и корректности параметра travelClaimId. Если валидация проходит успешно, TravelService выполняет запрос к базе данных для извлечения всей необходимой информации о заявке на выплату с указанным ID заявки.
+
+И если все шаги были успешно выполнены, TravelService формирует ответ с кодом статуса 200 OK и отправляет его на API Gateway. 
+
+API Gateway получает ответ от TravelService и отправляет его обратно на Front.
+Front получает ответ от API Gateway и отображает подробную информацию по заявке на выплату, включая все необходимые поля и данные.
+
+Возможные ошибки:
+
+Некорректный запрос (HTTP 400 BAD REQUEST): Возникает, если запрос содержит некорректные или неполные данные, такие как отсутствующий или некорректный travelClaimId. В ответе сервер возвращает код статуса 400 и сообщение об ошибке, поясняющее, что данные запроса неверны или неполны.
+
+Заявка не найдена (HTTP 404 NOT FOUND): Возникает, если в базе данных нет заявлений, соответствующих указанному travelClaimId. Это может произойти, если идентификатор заявки не существует или был удален. В ответе сервер возвращает код статуса 404 и сообщение об ошибке, информирующее пользователя о том, что никаких заявлений не найдено.
+
+Внутренняя ошибка сервера (HTTP 500 INTERNAL SERVER ERROR): Возникает, если произошла ошибка при выполнении запроса к базе данных, например, из-за проблемы с сервером базы данных. В ответе сервер возвращает код статуса 500 и сообщение об ошибке, объясняющее, что произошла внутренняя ошибка сервера.                                                                                                                                                                                                                                   
+
+SELECT jsonb_build_object(
+    'travelClaimId', aic.travel_claim_id,                                          
+     'travelAgreementNumber', aa.agreement_number,                                 
+     'claimAmount', aic.claim_amount,                                              
+     'dateOfAccident', aic.date_of_incident,                                       
+    'dateOfClaim', aic.date_of_claim,                                              
+    'claimStatus', CASE
+        WHEN aic.claim_status = 'PENDING' THEN 'На рассмотрении'                 
+        WHEN aic.claim_status = 'APPROVED' THEN 'Одобрено'                        
+        WHEN aic.claim_status = 'CANCELLED' THEN 'Отменено'                       
+        WHEN aic.claim_status = 'REJECTED' THEN 'Отклонено'                       
+        ELSE NULL                                                                 
+    END,
+    'reasonForRejection', CASE
+        WHEN aic.claim_status = 'REJECTED' THEN aic.reason_for_rejection            
+        ELSE NULL
+    END,
+    'documents', (
+        SELECT jsonb_agg(
+            jsonb_build_object(
+                'documentId', acd.travel_claim_document_id,                                         
+                'documentType', CASE
+                    WHEN acd.document_type = 'PHOTOGRAPH' THEN 'Фотография'            
+                    WHEN acd.document_type = 'INSPECTION_REPORT' THEN 'Акт осмотра'    
+                    WHEN acd.document_type = 'OTHER' THEN 'Другие документы'           
+                    ELSE NULL
+                END,
+                'documentName', acd.document_name,                                      
+                'uploadDate', acd.upload_date                                           
+            )
+        )
+        FROM travel_service.travel_claim_document acd
+        WHERE acd.travel_claim_id = aic.travel_claim_id
+    ),
+    'descriptionOfDamage', aic.description_of_damage                                   
+) AS claim
+FROM travel_service.travel_claim aic
+JOIN travel_service.travel_agreement aa ON aic.travel_agreement_id = aa.travel_agreement_id
+WHERE aic.travel_claim_id = '{travelClaimId}';
+4.Описание входных/выходных параметров 
+
+# OPEN API SWAGGER
+
+```json
+openapi: '3.0.3'
+
+info:
+  version: '1.0.0'
+  title: 'Travel Service API'
+  description: 'API для получения подробной информации по заявке на страховую выплату по полису путешествия. Позволяет пользователям просматривать информацию о своих отправленных заявлениях, включая дату инцидента, дату подачи заявления, статус заявления и прочие данные.'
+
+servers:
+  - url: http://172.17.1.36:7007
+    description: Dev server
+
+paths:
+  /api/v1/travel-service/travel-claim/{travelClaimId}:
+    get:
+      summary: 'Получение подробной информации по заявке на страховую выплату по полису путешествия.'
+      tags:
+        - view
+      description: 'Этот эндпоинт позволяет пользователям получить подробную информацию  по полису путешествия для указанного идентификатора заявки на выплату.'
+      parameters:
+        - name: travelClaimId
+          in: path
+          description: 'Уникальный идентификатор заявления на выплату.'
+          required: true
+          schema:
+            type: 'string'
+            example: '1aebdfe4-9c1b-488b-817a-176c0ac2cd37'
+      responses:
+        '200':
+          description: 'Успешное получение информации по заявке.'
+          content:
+            application/json:
+              schema:
+                type: 'object'
+                properties:
+                  travelClaimId:
+                      type: string
+                      format: uuid
+                      example: bb006ff2-afef-4ea1-acfe-1d7a61fc3d31
+                      description: Id заявления
+                  travelAgreementNumber:
+                    type: 'string'
+                    description: 'Номер договора'
+                    example: 'TRL-124090001'
+                  claimAmount:
+                    type: 'number'
+                    format: 'float'
+                    description: 'Сумма выплаты.'
+                    example: 150000.00
+                  dateOfIncident:
+                    type: 'string'
+                    format: 'date'
+                    description: 'Дата инцидента.'
+                    example: '11-09-2024'
+                  dateOfClaim:
+                    type: 'string'
+                    format: 'date-time' 
+                    description: 'Дата и время подачи заявки, когда заявление было подано в формате "DD-MM-YYYYTHH:MM:SSZ".'
+                    example: '12-09-2024T15:25:33Z'
+                  claimStatus:
+                    type: 'string'
+                    description: 'Статус заявки ("На рассмотрении" — PENDING, "Одобрено" — APPROVED, "Отменено" — CANCELLED, "Отклонено" — REJECTED).'
+                    example: 'APPROVED'
+                    enum:
+                      - PENDING
+                      - APPROVED
+                      - CANCELLED
+                      - REJECTED
+                  reasonForRejection:
+                    type: 'string'
+                    nullable: true
+                    description: 'Причина отклонения, если заявка отклонена.'
+                    example: null
+                  descriptionOfDamage:
+                    type: 'string'
+                    description: 'Описание повреждений.'
+                    example: 'Ушиб плеча.......'
+                  documents:
+                    type: 'array'
+                    items:
+                      type: 'object'
+                      properties:
+                        documentType:
+                          type: 'string'
+                          description: 'Тип документа ("Фотография" — PHOTOGRAPH, "Акт осмотра" — INSPECTION_REPORT, "Другое" — OTHER).'
+                          example: 'PHOTOGRAPH'
+                          enum:
+                            - PHOTOGRAPH
+                            - INSPECTION_REPORT
+                            - OTHER
+                        documentName:
+                          type: 'string'
+                          description: 'Название документа.'
+                          example: 'photo1.jpg'
+                        uploadDate:
+                          type: 'string'
+                          format: 'date-time'
+                          description: 'Дата и время загрузки документа в формате "DD-MM-YYYYTHH:MM:SSZ".'
+                          example: '12-09-2024T15:25:33Z'
+                        travelClaimDocumentId:
+                          type: 'string'
+                          format: 'uuid'
+                          description: 'Уникальный идентификатор документа.'
+                          example: 'tyu5544-sd5ft-kl565-sr74rtt-zsdf45v1dcf'
+        '400':
+          description: 'Некорректные данные запроса.'
+          content:
+            application/json:
+              schema:
+                type: 'object'
+                properties:
+                  status:
+                    type: 'string'
+                    example: '400'
+                    description: 'HTTP статус код.'
+                  code:
+                    type: 'string'
+                    example: 'BAD_REQUEST'
+                    description: 'Код ошибки для разработчиков, указывающий на причину ошибки.'
+                  title:
+                    type: 'string'
+                    example: 'Некорректный запрос'
+                    description: 'Краткое описание ошибки для пользователей.'
+                  detail:
+                    type: 'string'
+                    example: 'Некорректные данные запроса. Убедитесь, что идентификатор документа указан правильно.'
+                    description: 'Подробное описание ошибки.'
+        '404':
+          description: 'Документ не найден.'
+          content:
+            application/json:
+              schema:
+                type: 'object'
+                properties:
+                  status:
+                    type: 'string'
+                    example: '404'
+                    description: 'HTTP статус код.'
+                  code:
+                    type: 'string'
+                    example: 'NOT_FOUND'
+                    description: 'Код ошибки для разработчиков, указывающий на отсутствие документа.'
+                  title:
+                    type: 'string'
+                    example: 'Документ не найден'
+                    description: 'Краткое описание ошибки для пользователей.'
+                  detail:
+                    type: 'string'
+                    example: 'Документ с указанным идентификатором не найден. Проверьте идентификатор и попробуйте снова.'
+                    description: 'Подробное описание ошибки.'
+        '500':
+          description: 'Внутренняя ошибка сервера.'
+          content:
+            application/json:
+              schema:
+                type: 'object'
+                properties:
+                  status:
+                    type: 'string'
+                    example: '500'
+                    description: 'HTTP статус код.'
+                  code:
+                    type: 'string'
+                    example: 'INTERNAL_SERVER_ERROR'
+                    description: 'Код ошибки для разработчиков, указывающий на внутреннюю ошибку сервера.'
+                  title:
+                    type: 'string'
+                    example: 'Внутренняя ошибка сервера'
+                    description: 'Краткое описание ошибки для пользователей.'
+                  detail:
+                    type: 'string'
+                    example: 'На сервере произошла непредвиденная ошибка. Мы уже знаем об этой ошибке и работаем над ее устранением. Пожалуйста, повторите ваш запрос позже.'
+                    description: 'Подробное описание ошибки.'
+```
+4.1 Входные параметры
+
+Параметр
+
+	
+
+Формат
+
+	
+
+Обязательность
+
+	
+
+Описание
+
+	
+
+Маппинг данных
+
+	
+
+Тип данных DB
+
+	
+
+Пример
+
+	
+
+Правила валидации
+
+
+
+travelClaimId
+	string (UUID)	Да	Уникальный идентификатор заявки на выплату.	
+
+travel_service.travel_
+
+claim.travel_claim_id
+
+	uuid	
+'1aebdfe4-9c1b-488b-817a-176c0ac2cd37'
+	Должен быть корректным UUID
+Пример запроса 
+curl -X 'GET' \
+  'http://172.17.1.36:7007/api/v1/travel-service/travel-claim/se45rt-6d4h-s65dg-ip789o-564dtyj5456' \
+  -H 'accept: application/json'
+
+
+
+
+
+
+
+4.2 Выходные параметры
+
+STATUS CODE 200 OK + BODY
+
+Параметр
+
+
+
+
+	
+
+Тип данных
+
+(Формат)
+
+	
+
+Маппинг данных
+
+	
+
+Тип данных DB
+
+	
+
+Обязательность
+
+	
+
+Описание
+
+	
+
+Пример
+
+	Описание вариантов значения
+
+travelClaimID
+	
+
+String
+
+(UUID)
+
+	
+
+travel_service.travel_
+
+claim.
+
+travel_claim_id	uuid	Обязательный	Уникальный идентификатор полиса	
+'1aebdfe4-9c1b-488b-817a-176c0ac2cd37'
+	Не может быть пустым, уникален для каждого заявления
+claimAmount	number (float)	
+
+travel_service.travel_
+
+claim.
+
+claim_amount	decimal(13, 2)	Обязательный	Сумма выплаты по заявлению.	150000.00	Число с плавающей точкой, представляющее сумму выплаты.
+travelAgreementNumber	
+
+string
+
+
+travel_service.
+
+travel_agreement.
+
+agreement_number
+
+	varchar (13) 	Обязательный	Номер договора.	"TRL-124090001"	
+Должен соответствовать формату серии и номера договора (например, TRL-12309000).
+
+Подробное описание приведено в ERD Travel Service .
+
+
+dateOfIncident	string (date)	
+
+travel_service.travel_
+
+claim.
+
+date_of_incident	date	Обязательный	Дата инцидента.	"11-09-2024"	Формат даты "DD-MM-YYYY".
+dateOfClaim	string (date-time)	
+
+travel_service.travel_
+
+claim.date_of_claim
+
+	date-time	Обязательный	Дата и время подачи заявки.	"11-09-2024 15:25:33Z"	Формат "DD-MM-YYYY HH:MM:SS ".
+claimStatus	string	
+
+travel_service.travel_
+
+claim.claim_status
+
+	enum	Обязательный	Статус заявки.	"APPROVED"	
+
+Возможные значения:
+
+"PENDING" - на рассмотрении,
+"APPROVED" - одобрено,
+"CANCELLED" - отменено,
+"REJECTED" - отклонено. 
+ 
+reasonForRejection	string (nullable)	
+
+travel_service.travel_
+
+claim.
+
+reason_for_rejection	text	Опционально 	Причина отклонения, если заявка отклонена.	"Уважаемый клиент! В связи с .................................Ваша заявка отклонена"	Может быть пустым, если заявка не отклонена.
+descriptionOfDamage
+
+	string	
+
+travel_service.travel_
+
+claim.
+
+description_of_damage	text	Обязательный	Описание повреждений.	" Ушиб плеча......."	
+
+documents
+
+	
+array
+	travel_service. travel_claim_document	 	Обязательный	Список документов, связанных с заявлением.	[{ "documentType": "Фотография", "documentName": "photo1.jpg", "uploadDate": "2024-09-12", "documentId": "tyu5544-sd5ft-kl565-sr74rtt-zsdf45v1dcf" }]	
+
+
+	
+documentType
+	string	travel_service. travel_claim_document. document_type	enum	Обязательный	Тип документа.	"PHOTOGRAPH"	
+
+Возможные значения:
+
+"PHOTOGRAPH" - Фотография
+"INSPECTION_REPORT" - Акт осмотра
+"OTHER" - Другое
+
+
+	documentName	string	travel_service. travel_claim_document. document_name	VARCHAR(255)	Обязательный	Название документа.	"photo1.jpg"	
+
+
+	uploadDate	string (date-time)	travel_service. travel_claim_document. upload_date	date-time	Обязательный	Дата и время загрузки документа.	"12-09-2024T15:25:33Z"	Формат "DD-MM-YYYYTHH:MM:SSZ".
+
+	travelClaimDocumentId	
+
+string
+
+(uuid)
+
+	
+
+travel_service. travel_claim_document. travel_claim_document_id
+
+	
+
+uuid
+
+	Обязательный	Уникальный идентификатор документа.	"tyu5544-sd5ft-kl565-sr74rtt-zsdf45v1dcf"	Не может быть пустым, уникален для каждого документа.
+
+
+
+
+HTTP/1.1 200 OK
+{
+  "travelClaimId": "bb006ff2-afef-4ea1-acfe-1d7a61fc3d31",
+  "travelAgreementNumber": "TRL-124090001",
+  "claimAmount": 150000,
+  "dateOfIncident": "11-09-2024",
+  "dateOfClaim": "12-09-2024T15:25:33Z",
+  "claimStatus": "APPROVED",
+  "reasonForRejection": null,
+  "descriptionOfDamage": "Ушиб плеча.......",
+  "documents": [
+    {
+      "documentType": "PHOTOGRAPH",
+      "documentName": "photo1.jpg",
+      "uploadDate": "12-09-2024T15:25:33Z",
+      "travelClaimDocumentId": "tyu5544-sd5ft-kl565-sr74rtt-zsdf45v1dcf"
+    }
+  ]
+}
+
+STATUS CODE 400 BAD REQUEST + BODY
+
+Параметр 
+
+	
+
+Тип данных 
+
+	
+
+Обязательность 
+
+	Описание
+status	string	Да	Код ответа
+code	string	Да	Ответ разработчикам
+title	string	Да	Описание для пользователей
+detail	string	Нет	Подробное описание ошибки
+
+JSON example 
+
+HTTP/1.1 400 BAD REQUEST
+Content-Type: application/json
+
+{
+  "status": "400",
+  "code": "BAD_REQUEST",
+  "title": "Некорректный запрос",
+  "detail": "Некорректные данные запроса. Убедитесь, что идентификатор документа указан правильно."
+}
+
+
+
+
+STATUS CODE 404 NOT FOUND + BODY
+
+Параметр 
+
+	
+
+Тип данных 
+
+	
+
+Обязательность 
+
+	Описание
+status	string	Да	Код ответа
+code	string	Да	Ответ разработчикам
+title	string	Да	Описание для пользователей
+detail	string	Нет	Подробное описание ошибки
+
+JSON example 
+
+HTTP/1.1 404 NOT FOUND
+Content-Type: application/json  
+
+{
+  "status": "404",
+  "code": "NOT_FOUND",
+  "title": "Документ не найден",
+  "detail": "Документ с указанным идентификатором не найден. Проверьте идентификатор и попробуйте снова."
+}
+
+STATUS CODE 500 INTERNAL SERVER ERROR + BODY
+
+Параметр 
+
+	
+
+Тип данных 
+
+	
+
+Обязательность 
+
+	Описание
+status	string	Да	Код ответа
+code	string	Да	Ответ разработчикам
+title	string	Да	Описание для пользователей
+detail	string	Нет	Подробное описание ошибки
+
+JSON example 
+
+HTTP/1.1 500 INTERNAL SERVER ERROR
+Content-Type: application/json
+
+{
+  "status": "500",
+  "code": "INTERNAL_SERVER_ERROR",
+  "title": "Внутренняя ошибка сервера",
+  "detail": "На сервере произошла непредвиденная ошибка. Мы уже знаем об этой ошибке и работаем над ее устранением. Пожалуйста, повторите ваш запрос позже."
+}
+
+
+07/06/2025

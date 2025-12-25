@@ -1,0 +1,23 @@
+.header {
+  display: flex;
+}
+
+.footer {
+  align-self: stretch;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 0 16px;
+}
+
+.footerBtn {
+  width: 100%;
+  background-color: #F7F8FA;
+  border-radius: 12px;
+}
+
+/* Ensure logout button fills width if no class provided */
+.footer > :last-child {
+  width: 100%;
+}

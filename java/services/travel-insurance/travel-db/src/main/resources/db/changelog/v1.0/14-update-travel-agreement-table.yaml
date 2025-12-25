@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - changeSet:
+      id: update_travel_agreement_table
+      author: Nazar_Darvesh
+      changes:
+        - renameColumn:
+            tableName: travel_agreement
+            oldColumnName: agreement_id
+            newColumnName: travel_agreement_id

@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-keycloak-id-to-users
+      author: Valerii Remizov
+      changes:
+        - sqlFile:
+            path: classpath:db/changelog/v1.0/sql/add-keycloak-id-to-users.sql

@@ -1,0 +1,59 @@
+databaseChangeLog:
+  - changeSet:
+      id: v2.0-create-template-selection-rules
+      author: Ivan Sergienko
+      changes:
+        - createTable:
+            tableName: template_selection_rules
+            schemaName: notification_service
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: event_type
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: conditions_json
+                  type: jsonb
+              - column:
+                  name: priority
+                  type: int
+                  defaultValueNumeric: "0"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: template_key_to_use
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: version
+                  type: int
+                  defaultValueNumeric: "0"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamptz
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamptz
+
+        - createIndex:
+            tableName: template_selection_rules
+            schemaName: notification_service
+            indexName: idx_template_rules_event_priority
+            columns:
+              - column:
+                  name: event_type
+              - column:
+                  name: priority
+                  descending: true

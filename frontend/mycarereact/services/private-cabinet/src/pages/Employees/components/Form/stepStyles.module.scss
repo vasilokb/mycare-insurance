@@ -1,0 +1,22 @@
+.stepContainer {
+  margin-top: 50px;
+  height: 100vh;
+}
+
+.fieldContainer {
+  margin: 22px;
+
+  div {
+    background-color: unset
+  }
+}
+
+.navigationContainer {
+  display: flex;
+  justify-content: space-between;
+  margin: 30px;
+}
+
+.nonBg {
+  background-color: none;
+}

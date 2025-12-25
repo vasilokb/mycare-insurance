@@ -1,0 +1,4 @@
+logging:
+  fatal-error-shutdown: halt
+  oom-flush-timeout-ms: 1000
+  thread-dump-initial-capacity: 16384

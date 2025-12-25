@@ -1,0 +1,120 @@
+# Шаблон для сборки документации
+.build-docs:
+  stage: docs-build
+  image: node:16
+  script: |
+    npm install -g markdown-it
+    mkdir -p public
+    echo "Building all versions in docs/"
+    find docs -type f -name "*.md" -exec sh -c 'file="{}"; relative_path=$(echo "$file" | sed "s|^docs/||"); dir_path=$(dirname "$relative_path"); file_name=$(basename "$relative_path" .md); mkdir -p "public/$dir_path"; output_file="public/$dir_path/$file_name.html"; markdown-it "$file" -o "$output_file"; echo "Processed $file -> $output_file"' \;
+    for version in $(ls -d docs/*/ | sed 's|docs\/||' | sed 's|\/||'); do
+      if [ -f "docs/$version/index.md" ]; then
+        echo "<ul>" >> "public/$version/index.html"
+        find "docs/$version" -type d -mindepth 1 -maxdepth 1 -exec sh -c 'subdir="{}"; subdir_name=$(basename "$subdir"); find "$subdir" -type f -name "*.md" -exec sh -c "subfile=\"{}\"; subfile_name=$(basename \"$subfile\" .md); echo \"<li><a href=\\\"./$subdir_name/$subfile_name.html\\\">$subdir_name/$subfile_name</a></li>\" >> \"public/'$version'/index.html\";" \;' \;
+        echo "</ul>" >> "public/$version/index.html"
+        echo "Added links to subdirectories in $version/index.html"
+      else
+        mkdir -p "public/$version"
+        echo "<html><body><h1>$version Documentation</h1><ul>" > "public/$version/index.html"
+        find "docs/$version" -type d -mindepth 1 -maxdepth 1 -exec sh -c 'subdir="{}"; subdir_name=$(basename "$subdir"); find "$subdir" -type f -name "*.md" -exec sh -c "subfile=\"{}\"; subfile_name=$(basename \"$subfile\" .md); echo \"<li><a href=\\\"/$version/$subdir_name/$subfile_name.html\\\">$subdir_name/$subfile_name</a></li>\" >> \"public/'$version'/index.html\";" \;' \;
+        echo "</ul></body></html>" >> "public/$version/index.html"
+        echo "Created index page for $version with links to subdirectories"
+      fi
+    done
+    echo '<html><head><style>' > public/index.html
+    echo 'body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f4f4f4; } .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); } h1 { text-align: center; color: #333; } ul { list-style: none; padding: 0; } li { margin: 10px 0; } a { display: block; padding: 10px; background-color: #007bff; color: white; text-align: center; text-decoration: none; border-radius: 5px; } a:hover { background-color: #0056b3; } .info { margin-top: 20px; text-align: center; color: #666; font-size: 0.9em; }' >> public/index.html
+    echo '</style></head><body><div class="container"><h1>Documentation Versions</h1><ul>' >> public/index.html
+    for version in $(ls -d docs/*/ | sed 's|docs\/||' | sed 's|\/||'); do
+      echo "<li><a href=\"/$version/\">$version</a></li>" >> public/index.html
+    done
+    echo '</ul><div class="info">' >> public/index.html
+    echo "<p>Commit: $CI_COMMIT_SHA</p>" >> public/index.html
+    echo "<p>Deployed at: $(date)</p>" >> public/index.html
+    echo '</div></div></body></html>' >> public/index.html
+    ls -la public/
+    ls -la public/*/
+    find public -type f
+  artifacts:
+    paths:
+      - public/
+    expire_in: 1 week
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"'
+      changes:
+        - docs/**/*
+
+# Шаблон для публикации GitLab Pages
+.pages:
+  stage: docs-deploy
+  script:
+    - echo "Publishing to GitLab Pages"
+    - ls -la public/
+  artifacts:
+    paths:
+      - public/
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"'
+      changes:
+        - docs/**/*
+
+# Шаблон для генерации дочернего пайплайна
+.generate-deploy-jobs:
+  stage: docs-generate
+  image: alpine
+  script: |
+    apk add bash
+    echo "Generating deploy jobs for each version..."
+    echo "Current directory contents:"
+    ls -la
+    echo "Contents of docs/:"
+    ls -la docs/ || echo "docs/ directory not found"
+    echo "Raw list of directories in docs/:"
+    ls -d docs/*/ | sed 's|docs\/||' | sed 's|\/||' || echo "No directories found in docs/"
+    echo "CI_PIPELINE_SOURCE: $CI_PIPELINE_SOURCE"
+    echo "CI_COMMIT_BRANCH: $CI_COMMIT_BRANCH"
+    echo "stages:" > deploy-jobs.yml
+    echo "  - docs-build" >> deploy-jobs.yml
+    echo "  - docs-generate" >> deploy-jobs.yml
+    echo "  - docs-deploy" >> deploy-jobs.yml
+    echo "" >> deploy-jobs.yml
+    echo "Generating jobs for versions..."
+    versions_found=0
+    for version in $(ls -d docs/*/ | sed 's|docs\/||' | sed 's|\/||' 2>/dev/null || echo ""); do
+      if [ -n "$version" ] && echo "$version" | grep -qE '^[a-zA-Z0-9_-]+$'; then
+        echo "deploy_version:$version:" >> deploy-jobs.yml
+        echo "  stage: docs-deploy" >> deploy-jobs.yml
+        echo "  script:" >> deploy-jobs.yml
+        echo "    - echo \"Creating environment for version $version\"" >> deploy-jobs.yml
+        echo "  environment:" >> deploy-jobs.yml
+        echo "    name: $version" >> deploy-jobs.yml
+        echo "    url: \$CI_PAGES_URL/$version" >> deploy-jobs.yml
+        echo "Found valid version: '$version'"
+        versions_found=$((versions_found + 1))
+      else
+        echo "Skipping invalid or empty version: '$version'"
+      fi
+    done
+    if [ $versions_found -eq 0 ]; then
+      echo "WARNING: No valid versions found in docs/. Please check if docs/ contains subdirectories."
+    fi
+    echo "Generated deploy-jobs.yml:"
+    cat deploy-jobs.yml
+  artifacts:
+    paths:
+      - deploy-jobs.yml
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"'
+      changes:
+        - docs/**/*
+
+# Шаблон для запуска дочернего пайплайна
+.trigger-deploy:
+  stage: docs-deploy
+  trigger:
+    include:
+      - artifact: deploy-jobs.yml
+        job: generate_deploy_jobs
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"'
+      changes:
+        - docs/**/*

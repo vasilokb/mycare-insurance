@@ -1,0 +1,11 @@
+{
+  "name": "@packages/build-config",
+  "version": "1.0.0",
+  "main": "./src/index.ts",
+  "engines": {
+    "node": "20.12.0"
+  },
+  "dependencies": {
+    "@packages/shared": "1.0.0"
+  }
+}

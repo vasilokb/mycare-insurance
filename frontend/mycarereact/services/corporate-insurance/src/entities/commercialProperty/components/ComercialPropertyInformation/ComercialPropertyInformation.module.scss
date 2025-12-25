@@ -1,0 +1,96 @@
+.container.container {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  grid-auto-rows: auto;
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.item {
+  padding: 20px;
+  padding-right: 30px;
+  padding-bottom: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid white;
+  background: rgb(248, 243, 243);
+  border-radius: 10px;
+  position: relative;
+}
+
+.item2, .item3, .item4 {
+  flex-direction: row;
+  gap: 40px;
+}
+
+.icon {
+  width: 200px;
+  height: 200px;
+  display: block;
+  margin: 0 auto;
+}
+
+.smallIcon {
+  width: 45px;
+  height: 45px;
+  display: block;
+  margin: 0 auto;
+}
+
+.cornerIcon {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+}
+
+.bulletList{
+  list-style-type: disc;
+
+  li{
+    list-style: disc;
+    margin-bottom: 8px;
+  }
+
+  li:last-child{
+    margin-bottom: 0;
+  }
+}
+
+@media (max-width: 1024px) {
+  .container.container {
+    grid-template-areas:
+      "item1 item1 item1 item1"
+      "item2 item2 item2 item2"
+      "item3 item3 item4 item4";
+  }
+
+  .item1 { grid-area: item1; }
+
+  .item2 { grid-area: item2; }
+
+  .item3 { grid-area: item3; }
+
+  .item4 { grid-area: item4; }
+}
+
+@media (max-width: 600px) {
+  .container.container {
+    grid-template-areas:
+      "item1 item1 item1 item1"
+      "item2 item2 item2 item2"
+      "item3 item3 item3 item3"
+      "item4 item4 item4 item4";
+  }
+
+  .item {
+    padding: 10px;
+    padding-right: 30px;
+    padding-bottom: 30px;
+  }
+
+  .information {
+    padding: 0px;
+  }
+
+}

@@ -1,0 +1,10 @@
+.additional {
+  min-height: 150px;
+  max-height: 250px;
+  padding: 1rem;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  grid-area: info;
+}

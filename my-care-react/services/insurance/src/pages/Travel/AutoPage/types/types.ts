@@ -1,0 +1,30 @@
+export interface IFormInsurance {
+  individualId: string;
+  insuranceStatus: string;
+  sumInsured: number;
+  cost: number;
+  typeInsurance: string;
+  dateDeparture: string;
+  dateReturn: string;
+  paymentFrequency: string;
+  paymentSum: number | string;
+  carNumber: string;
+  registered: true;
+  carCountryRegistration: string;
+  passportCar: string;
+  VIN: string;
+  typeCar: string;
+  carMake: string;
+  carModel: string;
+  autoTypes: string;
+  carBirth: number;
+  typeBodyCar: string;
+  horsePower: number;
+  trafficAccident: boolean;
+  autoTheft: boolean;
+  vandalism: boolean;
+  fire: boolean;
+  disaster: boolean;
+  fallingObjects: boolean;
+  animalCollision: boolean;
+}

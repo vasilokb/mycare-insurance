@@ -1,0 +1,57 @@
+.block {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.half {
+  display: flex;
+  gap: 10px;
+
+  & > * {
+    width: 100%;
+  }
+}
+
+.inputWrapper {
+  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+
+@media (max-width: 900px) {
+  .half {
+    flex-direction: column;
+  }
+
+  .inputWrapper {
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .inputWrapper {
+    margin-bottom: 20px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .sendButton.sendButton {
+    position: absolute;
+    bottom: 20px;
+    right: 30px;
+  }
+}

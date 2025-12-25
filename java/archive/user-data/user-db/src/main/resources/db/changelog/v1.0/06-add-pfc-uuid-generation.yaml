@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-pfc-uuid-generation
+      author: Egor Chagorov
+      changes:
+        - sql:
+            sql: ALTER TABLE person_for_contact ALTER COLUMN person_for_contact_id SET DEFAULT gen_random_uuid()

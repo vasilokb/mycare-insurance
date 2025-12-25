@@ -1,0 +1,22 @@
+image: maven:3.9.6
+#run
+stages:
+  - build
+  - deploy
+
+default:
+  tags:
+    - dev-java-runner
+  timeout: 2 hours
+
+
+build:
+  stage: build
+  script:
+    - mvn --settings .m2/settings.xml --batch-mode --no-transfer-progress -Dmaven.plugin.validation=brief -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository clean install
+    - mvn --settings .m2/settings.xml --batch-mode --no-transfer-progress -Dmaven.plugin.validation=brief -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository deploy
+
+deploy:
+  stage: deploy
+  script:
+    - mvn --settings .m2/settings.xml --batch-mode --no-transfer-progress -Dmaven.plugin.validation=brief -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository deploy

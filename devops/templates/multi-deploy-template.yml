@@ -1,0 +1,15 @@
+.multi-deploy-template:
+  before_script:
+    - echo "$AND_DOCKER_REGISTRY_RW_PASS" | docker login -u "${AND_REGESTRY_USER_RW}" "${AND_DOCKER_REGISTRY_NAME}" --password-stdin
+  script:
+    - |-
+        for i in $APP{1..60}
+        do
+        app=$i
+        name=${app,,}
+        docker stop $name-$CI_COMMIT_BRANCH || true
+        docker rm $name-$CI_COMMIT_BRANCH || true
+        docker rmi -f $AND_DOCKER_REGISTRY_NAME/$PROJECT-$name:$CI_COMMIT_BRANCH || true
+        done
+    - docker-compose -f docker-compose.yaml down || true
+    - docker-compose -f docker-compose.yaml up --force-recreate -d

@@ -1,0 +1,13 @@
+.container {
+  display: flex;
+}
+
+.sidebar {
+  width: 250px;
+  flex-shrink: 2;
+}
+
+.content {
+  flex-grow: 1;
+  padding: 16px;
+}

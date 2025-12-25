@@ -1,0 +1,51 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_travel_claim_table
+      author: Aleksandr_Bratchin
+      changes:
+        - sqlFile:
+            path: ${CHANGELOG_DIR}/v1.0/sql/create-claim-status-enum.sql
+
+        - createTable:
+            tableName: travel_claim
+            columns:
+              - column:
+                  name: travel_claim_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: travel_insurance_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_travel_claim_travel_insurance
+                    references: travel_insurance(travel_insurance_id)
+              - column:
+                  name: claim_amount
+                  type: DECIMAL(13, 2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description_of_damage
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date_of_incident
+                  type: DATE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: date_of_claim
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: claim_status
+                  type: ClaimStatus
+                  constraints:
+                    nullable: false
+              - column:
+                  name: reason_for_rejection
+                  type: TEXT

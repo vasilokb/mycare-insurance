@@ -1,0 +1,38 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_car_table
+      author: Aleksandr_Bratchin
+      changes:
+        - createTable:
+            tableName: car
+            columns:
+              - column:
+                  name: car_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: car_number
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: car_model
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: prod_year
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: car_prod
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: car_reg_city
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false

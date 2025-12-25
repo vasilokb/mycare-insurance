@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-constraint-to-travel-claim-table
+      author: Averin Vlad
+      changes:
+        - sqlFile:
+            path: ${CHANGELOG_DIR}/v1.1/sql/add-constraint-to-travel-claim.sql

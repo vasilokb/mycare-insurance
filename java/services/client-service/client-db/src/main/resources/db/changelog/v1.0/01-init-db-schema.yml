@@ -1,0 +1,777 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1755607441722-1
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_addresses
+                  name: id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: country
+                  type: VARCHAR(50)
+              - column:
+                  name: region
+                  type: VARCHAR(50)
+              - column:
+                  name: district
+                  type: VARCHAR(50)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: city
+                  type: VARCHAR(50)
+              - column:
+                  name: street
+                  type: VARCHAR(50)
+              - column:
+                  name: house_number
+                  type: VARCHAR(20)
+              - column:
+                  name: building_number
+                  type: VARCHAR(20)
+              - column:
+                  name: porch_number
+                  type: VARCHAR(20)
+              - column:
+                  name: flat_number
+                  type: VARCHAR(20)
+              - column:
+                  name: postal_code
+                  type: VARCHAR(20)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: create_at
+                  type: DATETIME
+              - column:
+                  constraints:
+                    nullable: false
+                  name: updated_at
+                  type: DATETIME
+            tableName: addresses
+  - changeSet:
+      id: 1755607441722-2
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - sql:
+            sql: "CREATE TYPE ClientAddressType AS ENUM ('REGISTRATION', 'RESIDENCE');"
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_client_address
+                  name: id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: client_id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: address_id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: type
+                  type: ClientAddressType
+            tableName: client_address
+  - changeSet:
+      id: 1755607441722-3
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_client_employee
+                  name: id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: client_id
+                  type: UUID
+              - column:
+                  name: insurance_speсialist
+                  type: UUID
+              - column:
+                  name: claim_specialist
+                  type: UUID
+              - column:
+                  name: vip_client_manager
+                  type: UUID
+            tableName: client_employee
+  - changeSet:
+      id: 1755607441722-4
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_client_passport
+                  name: id
+                  type: UUID
+              - column:
+                  name: series
+                  type: VARCHAR(4)
+              - column:
+                  name: number
+                  type: VARCHAR(8)
+              - column:
+                  name: department_code
+                  type: VARCHAR(7)
+              - column:
+                  name: department
+                  type: VARCHAR(255)
+              - column:
+                  name: issue_date
+                  type: DATE
+              - column:
+                  constraints:
+                    nullable: false
+                  name: expired_at
+                  type: DATE
+              - column:
+                  constraints:
+                    nullable: false
+                  name: client_id
+                  type: UUID
+            tableName: client_passport
+  - changeSet:
+      id: 1755607441722-5
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - sql:
+            sql: "CREATE TYPE ClientStatus AS ENUM ('ACTIVE','INACTIVE','BLOCKED','EXPIRED');"
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_client_status_history
+                  name: id
+                  type: UUID
+              - column:
+                  name: old_status
+                  type: ClientStatus
+              - column:
+                  constraints:
+                    nullable: false
+                  name: new_status
+                  type: ClientStatus
+              - column:
+                  constraints:
+                    nullable: false
+                  name: changed_at
+                  type: DATETIME
+              - column:
+                  name: reason
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: client_id
+                  type: UUID
+            tableName: client_status_history
+  - changeSet:
+      id: 1755607441722-6
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - sql:
+            sql: "CREATE TYPE ClientType AS ENUM ('INDIVIDUAL','REPRESENTATIVE_ADMIN','REPRESENTATIVE');"
+        - sql:
+            sql: "CREATE TYPE Gender AS ENUM ('MALE','FEMALE');"
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_clients
+                  name: id
+                  type: UUID
+              - column:
+                  name: keycloak_id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: email
+                  type: VARCHAR(255)
+              - column:
+                  name: phone
+                  type: VARCHAR(17)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: snils
+                  type: VARCHAR(11)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: client_type
+                  type: ClientType
+              - column:
+                  constraints:
+                    nullable: false
+                  name: first_name
+                  type: VARCHAR(40)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: last_name
+                  type: VARCHAR(40)
+              - column:
+                  name: middle_name
+                  type: VARCHAR(40)
+              - column:
+                  name: gender
+                  type: Gender
+              - column:
+                  constraints:
+                    nullable: false
+                  name: birth_date
+                  type: DATE
+              - column:
+                  constraints:
+                    nullable: false
+                  name: create_at
+                  type: DATETIME
+              - column:
+                  constraints:
+                    nullable: false
+                  name: updated_at
+                  type: DATETIME
+              - column:
+                  name: status
+                  type: ClientStatus
+            tableName: clients
+  - changeSet:
+      id: 1755607441722-7
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_clients_clientaddresses
+                  name: client_id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_clients_clientaddresses
+                  name: client_addresses_id
+                  type: UUID
+            tableName: clients_client_addresses
+  - changeSet:
+      id: 1755607441722-8
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_companies
+                  name: id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: full_name
+                  type: VARCHAR(255)
+              - column:
+                  name: short_name
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: inn
+                  type: VARCHAR(12)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: ogrn
+                  type: VARCHAR(15)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: ogrn_date
+                  type: DATE
+              - column:
+                  constraints:
+                    nullable: false
+                  name: kpp
+                  type: VARCHAR(9)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: created_at
+                  type: DATETIME
+              - column:
+                  constraints:
+                    nullable: false
+                  name: updated_at
+                  type: DATETIME
+            tableName: companies
+  - changeSet:
+      id: 1755607441722-9
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_companies_addresses
+                  name: company_id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_companies_addresses
+                  name: addresses_id
+                  type: UUID
+            tableName: companies_addresses
+  - changeSet:
+      id: 1755607441722-10
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - sql:
+            sql: "CREATE TYPE OfficeType AS ENUM ('MAIN','SECONDARY');"
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_company_address
+                  name: id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: company_id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: address_id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: office_type
+                  type: OfficeType
+              - column:
+                  name: office_number
+                  type: VARCHAR(50)
+            tableName: company_address
+  - changeSet:
+      id: 1755607441722-11
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - sql:
+            sql: "CREATE TYPE DocumentStatus AS ENUM ('ACTIVE','INACTIVE', 'PENDING', 'EXPIRED');"
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_documents
+                  name: id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: name
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: number
+                  type: VARCHAR(40)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: status
+                  type: DocumentStatus
+              - column:
+                  constraints:
+                    nullable: false
+                  name: mongo_id
+                  type: VARCHAR(255)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: linked_at
+                  type: DATETIME
+              - column:
+                  name: expired_at
+                  type: DATETIME
+              - column:
+                  name: update_at
+                  type: DATETIME
+              - column:
+                  constraints:
+                    nullable: false
+                  name: client_id
+                  type: UUID
+            tableName: documents
+  - changeSet:
+      id: 1755607441722-12
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_fcm_token
+                  name: id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: token
+                  type: VARCHAR(255)
+              - column:
+                  name: created_at
+                  type: DATETIME
+              - column:
+                  constraints:
+                    nullable: false
+                  name: client_id
+                  type: UUID
+            tableName: fcm_token
+  - changeSet:
+      id: 1755607441722-13
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - sql:
+            sql: "CREATE TYPE Role AS ENUM ('REPRESENTATIVE','REPRESENTATIVE_ADMIN');"
+        - createTable:
+            columns:
+              - column:
+                  constraints:
+                    nullable: false
+                    primaryKey: true
+                    primaryKeyName: pk_representative
+                  name: id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: client_id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: company_id
+                  type: UUID
+              - column:
+                  constraints:
+                    nullable: false
+                  name: role
+                  type: Role
+              - column:
+                  constraints:
+                    nullable: false
+                  name: job_title
+                  type: VARCHAR(200)
+              - column:
+                  name: work_phone
+                  type: VARCHAR(17)
+              - column:
+                  name: fax
+                  type: VARCHAR(17)
+              - column:
+                  constraints:
+                    nullable: false
+                  name: create_at
+                  type: DATETIME
+              - column:
+                  constraints:
+                    nullable: false
+                  name: updated_at
+                  type: DATETIME
+            tableName: representative
+  - changeSet:
+      id: 1755607441722-14
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addUniqueConstraint:
+            columnNames: client_id
+            constraintName: uc_client_passport_client
+            tableName: client_passport
+  - changeSet:
+      id: 1755607441722-15
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addUniqueConstraint:
+            columnNames: client_addresses_id
+            constraintName: uc_clients_client_addresses_clientaddresses
+            tableName: clients_client_addresses
+  - changeSet:
+      id: 1755607441722-16
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addUniqueConstraint:
+            columnNames: email
+            constraintName: uc_clients_email
+            tableName: clients
+  - changeSet:
+      id: 1755607441722-17
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addUniqueConstraint:
+            columnNames: snils
+            constraintName: uc_clients_snils
+            tableName: clients
+  - changeSet:
+      id: 1755607441722-18
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addUniqueConstraint:
+            columnNames: addresses_id
+            constraintName: uc_companies_addresses_addresses
+            tableName: companies_addresses
+  - changeSet:
+      id: 1755607441722-19
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addUniqueConstraint:
+            columnNames: token
+            constraintName: uc_fcm_token_token
+            tableName: fcm_token
+  - changeSet:
+      id: 1755607441722-20
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addUniqueConstraint:
+            columnNames: client_id
+            constraintName: uc_representative_client
+            tableName: representative
+  - changeSet:
+      id: 1755607441722-21
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addUniqueConstraint:
+            columnNames: company_id
+            constraintName: uc_representative_company
+            tableName: representative
+  - changeSet:
+      id: 1755607441722-22
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: address_id
+            baseTableName: client_address
+            constraintName: FK_CLIENT_ADDRESS_ON_ADDRESS
+            referencedColumnNames: id
+            referencedTableName: addresses
+  - changeSet:
+      id: 1755607441722-23
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: client_id
+            baseTableName: client_address
+            constraintName: FK_CLIENT_ADDRESS_ON_CLIENT
+            referencedColumnNames: id
+            referencedTableName: clients
+  - changeSet:
+      id: 1755607441722-24
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: client_id
+            baseTableName: client_employee
+            constraintName: FK_CLIENT_EMPLOYEE_ON_CLIENT
+            referencedColumnNames: id
+            referencedTableName: clients
+  - changeSet:
+      id: 1755607441722-25
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: client_id
+            baseTableName: client_passport
+            constraintName: FK_CLIENT_PASSPORT_ON_CLIENT
+            referencedColumnNames: id
+            referencedTableName: clients
+  - changeSet:
+      id: 1755607441722-26
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: client_id
+            baseTableName: client_status_history
+            constraintName: FK_CLIENT_STATUS_HISTORY_ON_CLIENT
+            referencedColumnNames: id
+            referencedTableName: clients
+  - changeSet:
+      id: 1755607441722-27
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: address_id
+            baseTableName: company_address
+            constraintName: FK_COMPANY_ADDRESS_ON_ADDRESS
+            referencedColumnNames: id
+            referencedTableName: addresses
+  - changeSet:
+      id: 1755607441722-28
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: company_id
+            baseTableName: company_address
+            constraintName: FK_COMPANY_ADDRESS_ON_COMPANY
+            referencedColumnNames: id
+            referencedTableName: companies
+  - changeSet:
+      id: 1755607441722-29
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: client_id
+            baseTableName: documents
+            constraintName: FK_DOCUMENTS_ON_CLIENT
+            referencedColumnNames: id
+            referencedTableName: clients
+  - changeSet:
+      id: 1755607441722-30
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: client_id
+            baseTableName: fcm_token
+            constraintName: FK_FCM_TOKEN_ON_CLIENT
+            referencedColumnNames: id
+            referencedTableName: clients
+  - changeSet:
+      id: 1755607441722-31
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: client_id
+            baseTableName: representative
+            constraintName: FK_REPRESENTATIVE_ON_CLIENT
+            referencedColumnNames: id
+            referencedTableName: clients
+  - changeSet:
+      id: 1755607441722-32
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: company_id
+            baseTableName: representative
+            constraintName: FK_REPRESENTATIVE_ON_COMPANY
+            referencedColumnNames: id
+            referencedTableName: companies
+  - changeSet:
+      id: 1755607441722-33
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: client_id
+            baseTableName: clients_client_addresses
+            constraintName: fk_clicliadd_on_client
+            referencedColumnNames: id
+            referencedTableName: clients
+  - changeSet:
+      id: 1755607441722-34
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: client_addresses_id
+            baseTableName: clients_client_addresses
+            constraintName: fk_clicliadd_on_client_address
+            referencedColumnNames: id
+            referencedTableName: client_address
+  - changeSet:
+      id: 1755607441722-35
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: company_id
+            baseTableName: companies_addresses
+            constraintName: fk_comadd_on_company
+            referencedColumnNames: id
+            referencedTableName: companies
+  - changeSet:
+      id: 1755607441722-36
+      author: shoichi
+      objectQuotingStrategy: QUOTE_ONLY_RESERVED_WORDS
+      changes:
+        - addForeignKeyConstraint:
+            baseColumnNames: addresses_id
+            baseTableName: companies_addresses
+            constraintName: fk_comadd_on_company_address
+            referencedColumnNames: id
+            referencedTableName: company_address
+

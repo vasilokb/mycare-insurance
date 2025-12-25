@@ -1,0 +1,182 @@
+databaseChangeLog:
+  - changeSet:
+      id: initial_db_schema
+      author: Egor_Chagorov
+  - include:
+      file: db\changelog\v1.0\01-init-db-schema.yaml
+
+  - changeSet:
+      id: create_building_property_table
+      author: Azimov_Ruslan
+  - include:
+      file: db\changelog\v1.0\02-create-building-property-table.yaml
+
+  - changeSet:
+      id: create_commercial_property_table
+      author: Azimov_Ruslan
+  - include:
+      file: db\changelog\v1.0\03-create-commercial-property-table.yaml
+
+  - changeSet:
+      id: add_fk_columns_to_address
+      author: Azimov_Ruslan
+  - include:
+      file: db\changelog\v1.0\04-add-fk-columns-to-address.yaml
+
+  - changeSet:
+      id: create_insurance_claims_table
+      author: Pavel_Zhykhar
+  - include:
+      file: db\changelog\v1.0\05-create-insurance-claims-table.yaml
+
+  - changeSet:
+      id: create_claim_documents_table
+      author: Pavel_Zhykhar
+  - include:
+      file: db\changelog\v1.0\06-create-claim-documents-table.yaml
+
+  - changeSet:
+      id: modify_address_table
+      author: Pavel_Zhykhar
+  - include:
+      file: db\changelog\v1.0\07-drop-column-of-address-table.yaml
+  - include:
+      file: db\changelog\v1.0\08-modify-address-columns.yaml
+  - include:
+      file: db\changelog\v1.0\09-add-address-columns.yaml
+
+  - changeSet:
+      id: modify_property_insurance
+      author: Pavel_Zhykhar
+  - include:
+      file: db\changelog\v1.0\10-add-columns-to-property-insurance.yaml
+
+  - changeSet:
+      id: modify_apartment_property
+      author: Pavel_Zhykhar
+  - include:
+      file: db\changelog\v1.0\11-drop-columns-from-apartment-property.yaml
+  - include:
+      file: db\changelog\v1.0\12-add-columns-to-apartment-property.yaml
+
+  - changeSet:
+      id: rename_columns_of_agreement_table
+      author: Pavel_Zhykhar
+  - include:
+      file: db\changelog\v1.0\13-rename-columns-of-agreement-table.yaml
+
+  - changeSet:
+      id: create_property_type_table
+      author: Pavel_Zhykhar
+  - include:
+      file: db\changelog\v1.0\14-create-property-type-table.yaml
+
+  - changeSet:
+      id: modify_house_property_table
+      author: Pavel_Zhykhar
+  - include:
+      file: db\changelog\v1.0\15-add-columns-to-house-propety-table.yaml
+
+  - changeSet:
+      id: add_index_for_individual_id
+      author: Pavel_Zhykhar
+  - include:
+      file: db\changelog\v1.0\16-add-index-for-individual-id.yaml
+
+  - changeSet:
+      id: modify_tables_to_actual_data
+      author: Pavel_Zhykhar
+  - include:
+      file: db\changelog\v1.0\17-modify-tables-to-actual-data.yaml
+
+  - changeSet:
+      id: rollback_for_modify_tables
+      author: Pavel_Zhykhar
+  - include:
+      file: db\changelog\v1.0\18-rollback-for-modify-tables.yaml
+
+  - changeSet:
+      id: add_gen_random_uuid
+      author: Aleksandr_Bratchin
+  - include:
+      file: db/changelog/v1.0/19-add-gen-random-uuid.yaml
+
+  - changeSet:
+      id: add_individual_house_procedure
+      author: Gerogiy_Panarin
+  - include:
+      file: db/changelog/v1.0/20-add-individual-house-procedure.yaml
+
+  - changeSet:
+      id: add_agreement_number_seq_and_func
+      author: Gerogiy_Panarin
+  - include:
+      file: db/changelog/v1.0/21-add-agreement-number-seq-and-func.yaml
+
+
+  - changeSet:
+      id: create_property_table
+      author: Alexandr-Vasilev
+  - include:
+      file: db/changelog/v1.0/22-create-property-table.yaml
+
+
+  - changeSet:
+      id: rollback-drop-property-tables
+      author: Alexandr-Vasilev
+  - include:
+      file: db/changelog/v1.0/23-rollback-drop-property-tables.yaml
+
+  - changeSet:
+      id: drop-column-of-property-insurance-table
+      author: Alexandr-Vasilev
+  - include:
+      file: db/changelog/v1.0/24-drop-column-of-property-insurance-table.yaml
+
+  - changeSet:
+      id: make-property-agreement-id-insurance-table
+      author: Alexandr-Vasilev
+  - include:
+      file: db/changelog/v1.0/25-make-property-agreement-id-pk-and-fk.yaml
+
+  - changeSet:
+      id: add-fk-to-property-agreement-id
+      author: Alexandr-Vasilev
+  - include:
+      file: db/changelog/v1.0/26-add-fk-to-property-agreement-id.yaml
+
+  - changeSet:
+      id: create-outbox-table
+      author: Alexandr-Vasilev
+  - include:
+      file: db/changelog/v1.0/27-create-outbox-table.yaml
+
+  - changeSet:
+      id: add-columns-to-outbox-table
+      author: Alexandr-Vasilev
+  - include:
+      file: db/changelog/v1.0/28-add-columns-to-outbox-table.yaml
+
+  - changeSet:
+      id: add-columns-to-property-insurance-table
+      author: Artyom Karpuk
+  - include:
+      file: db/changelog/v1.0/29-add-columns-to-property-insurance-table.yaml
+
+  - changeSet:
+      id: modify-columns-to-property-table
+      author: Artyom Karpuk
+  - include:
+      file: db/changelog/v1.0/30-modify-columns-to-property-table.yaml
+
+  - changeSet:
+      id: drop-column-of-insurance-claim-table
+      author: Artyom Karpuk
+  - include:
+      file: db/changelog/v1.0/31-drop-column-of-insurance-claim-table.yaml
+
+  - changeSet:
+      id: add-columns-to-property-insurance-table-property-type-id
+      author: Evgeniy Rusakov
+  - include:
+      file: db/changelog/v1.0/32-add-columns-to-property-insurance-table.yaml

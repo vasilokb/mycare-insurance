@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-fk-columns-to-address
+      author: Azimov Ruslan
+      changes:
+        - addColumn:
+            tableName: address
+            columns:
+              - column:
+                  name: building_property_id
+                  type: UUID
+              - column:
+                  name: commercial_property_id
+                  type: UUID
+
+        - addForeignKeyConstraint:
+            baseColumnNames: building_property_id
+            baseTableName: address
+            constraintName: FK_ADDRESS_ON_BUILDING_PROPERTY
+            referencedColumnNames: building_property_id
+            referencedTableName: building_property
+
+        - addForeignKeyConstraint:
+            baseColumnNames: commercial_property_id
+            baseTableName: address
+            constraintName: FK_ADDRESS_ON_COMMERCIAL_PROPERTY
+            referencedColumnNames: commercial_property_id
+            referencedTableName: commercial_property

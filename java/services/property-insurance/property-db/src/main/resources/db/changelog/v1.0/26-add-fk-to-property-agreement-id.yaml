@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-fk-to-property-agreement-id
+      author: Alexander_Vasilev
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: insurance_claim
+            baseColumnNames: property_agreement_id
+            referencedTableName: agreement
+            referencedColumnNames: property_agreement_id
+            constraintName: fk_insurance_claim_property_agreement

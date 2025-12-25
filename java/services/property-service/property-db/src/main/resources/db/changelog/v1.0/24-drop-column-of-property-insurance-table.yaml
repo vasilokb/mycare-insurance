@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: drop_column_of_property_insurance_table
+      author: Alexandr_Vasilev
+      changes:
+        - dropColumn:
+            tableName: property_insurance
+            columnName: is_deleted
+        - dropColumn:
+            tableName: property_insurance
+            columnName: property_type_id

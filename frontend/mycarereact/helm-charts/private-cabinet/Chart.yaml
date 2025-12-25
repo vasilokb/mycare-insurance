@@ -1,0 +1,6 @@
+apiVersion: v2
+name: private-cabinet
+version: 1.0.0
+description: Helm chart for frontend
+keywords:
+  - front-ins

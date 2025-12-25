@@ -1,0 +1,39 @@
+.aside {
+  z-index: 1;
+  max-width: 200px;
+  width: fit-content;
+  transition: max-width .3s ease-out;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+} 
+
+.nav {
+  position: sticky;
+  top: 0;
+  gap: 16px;
+  text-align: center;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+
+}
+
+.link {
+  text-decoration: none;
+
+}
+
+.chevronWrapper {
+  margin-bottom: .75rem;
+  display: flex;
+  flex-direction: row-reverse;
+}
+
+.button {
+  width: 100%;
+  display: flex;
+  gap: 16px;
+  padding-inline: 12px !important;
+}

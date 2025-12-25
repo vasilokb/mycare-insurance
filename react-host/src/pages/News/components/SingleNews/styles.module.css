@@ -1,0 +1,59 @@
+.container {
+  padding: 10px;
+  border-radius: 8px;
+  margin: 20px auto;
+  max-width: 1200px;
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: 16px;
+}
+
+.text {
+  margin-top: 16px;
+  line-height: 1.6;
+}
+
+.date {
+  color: gray;
+  font-size: 0.875rem;
+}
+
+.imageContainer {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.image {
+  max-width: 70%;
+  height: auto;
+  border-radius: 20px;
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 10px;
+  }
+
+  .title {
+    font-size: 1.2rem;
+    margin-bottom: 12px;
+  }
+
+  .text {
+    margin-top: 12px;
+  }
+
+  .date {
+    margin-top: 12px;
+  }
+
+  .image {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+} 

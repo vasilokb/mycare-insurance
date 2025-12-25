@@ -1,0 +1,1 @@
+export { HowUsePolicy } from './HowUsePolicy';

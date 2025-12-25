@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  db:
+    build:
+      context: ..
+      dockerfile: ./infra/Dockerfile
+    image: postgres:15
+    container_name: db
+    ports:
+      - "5432:5432"
+    env_file:
+      - ../.env
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -d $${POSTGRES_NAME} -U $${POSTGRES_USER}" ]
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  web:
+    build:
+      context: ..
+      dockerfile: ./infra/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    container_name: python-info-service
+    restart: always
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    env_file:
+      - ../.env
+    command:  ./infra/run.sh
+
+volumes:
+  db_data:

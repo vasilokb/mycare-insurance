@@ -1,0 +1,5 @@
+{
+  "url": "jdbc:postgresql://172.17.1.36:5432/mycrdb",
+  "user": "mycruser",
+  "password": "mycrpasswd"
+}

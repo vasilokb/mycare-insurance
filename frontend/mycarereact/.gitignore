@@ -1,0 +1,16 @@
+/node_modules
+/packages/*/node_modules
+/services/*/node_modules
+/services/*/build
+/build
+/coverage
+/.idea
+.idea
+/.qodo
+.env
+.env.dev
+*storybook.log
+.npmrc
+.blackboxrules
+figma/
+swagger/

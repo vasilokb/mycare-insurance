@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-constraints-to-risk-insurance
+      author: Artsiom Karpuk
+      changes:
+        - sqlFile:
+            path: classpath:db/changelog/v1.0/sql/add-constraint-to-risk-insurance.sql

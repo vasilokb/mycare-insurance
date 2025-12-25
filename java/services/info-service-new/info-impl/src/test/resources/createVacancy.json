@@ -1,0 +1,18 @@
+{
+  "title": "Менеджер по страхованию",
+  "descriptionShort": "Сопровождать клиентов на всех этапах оформления страхового полиса. Выстраивать долгосрочные отношения с клиентами.",
+  "education": "Высшее образование",
+  "experience": "1-3 года в страховой компании",
+  "skills": "Автострахование, страхование жизни",
+  "officeId": "62e1006d-3e6e-46bc-b8b6-66db3d47359b",
+  "employmentType": "FULL_TIME",
+  "contactDto": {
+    "firstName": "Igor",
+    "lastName": "Petkin",
+    "email": "test@mail.ru",
+    "phoneNumber": "+79993334444",
+    "telegram": "@tel"
+  },
+  "scheduleType": "STANDARD",
+  "salary": "100000.00"
+}

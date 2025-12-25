@@ -1,0 +1,10 @@
+databaseChangeLog:
+-  changeSet:
+    id:  drop-column-snils
+    author:  Artem Kondratovich
+    changes:
+    -  dropColumn:
+        catalogName:  pg_tablespace
+        columnName:  snils
+        schemaName:  public
+        tableName:  client

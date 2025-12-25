@@ -1,0 +1,195 @@
+databaseChangeLog:
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/01-init-db-schema.yaml
+
+  - changeSet:
+      id: create_travel_program_table
+      author: Aleksandr_Bratchin
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/02-create-travel-program-table.yaml
+
+  - changeSet:
+      id: create_options_table
+      author: Aleksandr_Bratchin
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/03-create-options-table.yaml
+
+  - changeSet:
+      id: create_car_table
+      author: Aleksandr_Bratchin
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/04-create-car-table.yaml
+
+  - changeSet:
+      id: create_car_program_table
+      author: Aleksandr_Bratchin
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/05-create-car-program-table.yaml
+
+  - changeSet:
+      id: create_travel_claim_table
+      author: Aleksandr_Bratchin
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/06-create-travel-claim-table.yaml
+
+  - changeSet:
+      id: create_travel_claim_document_table
+      author: Aleksandr_Bratchin
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/07-create-travel-claim-document-table.yaml
+
+  - changeSet:
+      id: update_travel_insured_people_table
+      author: Aleksandr_Bratchin
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/08-update-travel-insured-people-table.yaml
+
+  - changeSet:
+      id: update_agreement_table
+      author: Aleksandr_Bratchin
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/09-update-agreement-table.yaml
+
+  - changeSet:
+      id: add_country_enum
+      author: Aleksandr_Bratchin
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/10-add-country-enum.yaml
+
+  - changeSet:
+      id: update_travel_insurance_table
+      author: Aleksandr_Bratchin
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/11-update-travel-insurance-table.yaml
+
+  - changeSet:
+      id: drop_visitcountry_enum
+      author: Aleksandr_Bratchin
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/12-drop-visitcountry-enum.yaml
+
+  - changeSet:
+      id: drop_tariff_enum
+      author: Aleksandr_Bratchin
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/13-drop-tariff-enum.yaml
+
+  - changeSet:
+      id: update_travel_agreement_table
+      author: Nazar_Darvesh
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/14-update-travel-agreement-table.yaml
+
+  - changeSet:
+      id: update_travel_claim_document_table
+      author: Nazar_Darvesh
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/15-update-travel-claim-document-table.yaml
+
+  - changeSet:
+      id: create_aviation_insurance_table
+      author: Nazar_Darvesh
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/16-create-aircraft-table.yaml
+
+  - changeSet:
+      id: create_people_on_board_table
+      author: Nazar_Darvesh
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/17-create-people-on-board-table.yaml
+
+  - changeSet:
+      id: create_aviation_program_table
+      author: Nazar_Darvesh
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/18-create-aviation-program-table.yaml
+
+  - changeSet:
+      id: update_travel_insurance_table
+      author: Nazar_Darvesh
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/19-update-travel-insurance-table.yaml
+
+  - changeSet:
+      id: drop_car_program_table
+      author: Nazar_Darvesh
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/20-drop-car-program-table.yaml
+
+  - changeSet:
+      id: drop_car_table
+      author: Nazar_Darvesh
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/21-drop-car-table.yaml
+
+  - changeSet:
+      id: drop_car_insurance_type_enum
+      author: Nazar_Darvesh
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/22-drop-car-insurance-type-enum.yaml
+
+  - changeSet:
+      id: update_travel_program_table
+      author: Nazar_Darvesh
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/23-update-travel-program-table.yaml
+
+  - changeSet:
+      id: drop_travel_insured_people_table
+      author: Nazar_Darvesh
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/24-drop-travel-insured-people-table.yaml
+
+  - changeSet:
+      id: generate_agreement_number
+      author: Nazar_Darvesh
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/25-generate-agreement-number.yaml
+
+  - changeSet:
+      id: change_foreign_key_travel_claim_table
+      author: Nazar_Darvesh
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/26-change-foreign-key-travel-claim-table.yaml
+
+  - changeSet:
+      id: create_set_default_upload_date
+      author: Nazar_Darvesh
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/27-update-upload-date-claim-document-table.yaml
+
+  - changeSet:
+      id: add_status_enum
+      author: Nazar_Darvesh
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/28-add-status-enum.yaml
+
+  - changeSet:
+      id: create_outbox_table
+      author: Nazar_Darvesh
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/29-create-outbox-table.yaml
+
+  - changeSet:
+      id: update-constraints-travel-insurance-table
+      author: Artyom_Karpuk
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/30-update-constraints-travel-insurance-table.yaml
+
+  - changeSet:
+      id: update-certificate-number-length
+      author: Ruslan Radevich
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/31-update-certificate-number-length.yaml
+
+  - changeSet:
+      id: add-constraint-to-travel-claim-table
+      author: Averin Vlad
+  - include:
+      file: ${CHANGELOG_DIR}/v1.1/01-add-constraint-to-travel-claim-table.yaml
+
+  - changeSet:
+      id: add-constraint-to-travel-claim
+      author: Igor Borzenkov
+  - include:
+      file: ${CHANGELOG_DIR}/v1.0/32-add-constraint-to-travel-claim.yaml

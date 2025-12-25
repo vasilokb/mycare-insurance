@@ -1,0 +1,18 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: rabbitmq
+    ports:
+      - "${AMPQ_PORT}:${AMPQ_PORT}"
+      - "${UI_PORT}:${UI_PORT}"
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
+    networks:
+      - my-care
+    restart: always
+
+networks:
+  my-care:
+    name: my_care
+    external: true

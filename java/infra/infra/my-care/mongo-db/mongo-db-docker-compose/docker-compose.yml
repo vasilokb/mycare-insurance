@@ -1,0 +1,49 @@
+version: '3.8'
+services:
+  mongo_db:
+    image: mongo:7.0.5-jammy
+    container_name: mongo_db
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: example
+    ports:
+      - "27017:27017"
+    volumes:
+      - "mongo_data:/data/db"
+      - "mongo_config:/data/configdb"
+    networks:
+      - my_care
+    healthcheck:
+      test: [ "CMD-SHELL", "echo 'db.runCommand(\"ping\").ok' | mongosh --quiet -u root -p example --authenticationDatabase admin" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  mongo_express:
+    image: mongo-express:latest
+    container_name: mongo_express
+    restart: unless-stopped
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: root
+      ME_CONFIG_MONGODB_ADMINPASSWORD: example
+      ME_CONFIG_MONGODB_SERVER: mongo_db
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: root
+    ports:
+      - "5051:8081"
+    networks:
+      - my_care
+    depends_on:
+      - mongo_db
+
+volumes:
+  mongo_data:
+    name: mongo_data
+  mongo_config:
+    name: mongo_config
+
+networks:
+  my_care:
+    name: my_care
+    external: false

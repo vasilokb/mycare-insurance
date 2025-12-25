@@ -1,0 +1,6 @@
+server.name: kibana
+server.host: "0.0.0.0"
+
+elasticsearch.hosts: ["http://elasticsearch:9200"]
+
+xpack.encryptedSavedObjects.encryptionKey: "NMVbJ7xYKDNpsx3R2nI+m066h/HfqnyM"

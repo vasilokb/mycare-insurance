@@ -1,0 +1,60 @@
+databaseChangeLog:
+  - changeSet:
+      id: initial-db-schema
+      author: Filipp Stavcev
+  - include:
+      file: db\changelog\v1.0\01-init-db-schema.yaml
+
+  - changeSet:
+      id: drop-individual-constraints
+      author: Artem Kondratovich
+  - include:
+      file: db\changelog\v1.0\02-drop-individual-constraints.yaml
+
+  - changeSet:
+      id: drop-column-snils
+      author: Artem Kondratovich
+  - include:
+      file: db\changelog\v1.0\03-drop-column-snils.yaml
+
+  - changeSet:
+      id: add-client-columns
+      author: Artem Kondratovich
+  - include:
+      file: db\changelog\v1.0\04-add-client-columns.yaml
+
+  - changeSet:
+      id: drop-company-constraints
+      author: Egor Chagorov
+  - include:
+      file: db\changelog\v1.0\05-drop-company-constraints.yaml
+
+  - changeSet:
+      id: add-pfc-uuid-generation
+      author: Egor Chagorov
+  - include:
+      file: db\changelog\v1.0\06-add-pfc-uuid-generation.yaml
+
+  - changeSet:
+      id: add-uuid-generation-for-phone-authority-address
+      author: Egor Chagorov
+  - include:
+      file: db\changelog\v1.0\07-add-uuid-generation-for-phone-authority-address.yaml
+    
+  - changeSet:
+      id: drop-individual-constraints-except-email
+      author: Artem Kondratovich
+  - include:
+      file: db\changelog\v1.0\08-drop-individual-constraints-except-email.yaml
+
+  - changeSet:
+      id: add-client-column-to-address
+      author: Azimov Ruslan
+  - include:
+      file: db\changelog\v1.0\09-add-client-column-to-address.yaml
+
+  - changeSet:
+      id: add-address-constraints
+      author: Azimov Ruslan
+  - include:
+      file: db\changelog\v1.0\10-add-address-constraints.yaml

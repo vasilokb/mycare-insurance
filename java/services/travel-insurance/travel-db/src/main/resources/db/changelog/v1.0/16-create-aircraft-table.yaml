@@ -1,0 +1,33 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_aircraft_table
+      author: Nazar_Darvesh
+      changes:
+        - createTable:
+            tableName: aircraft
+            columns:
+              - column:
+                  name: aircraft_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: operator_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: registration_number
+                  type: VARCHAR(8)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: certificate_number
+                  type: VARCHAR(5)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: certificate_validity
+                  type: DATE
+                  constraints:
+                    nullable: false

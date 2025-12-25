@@ -1,0 +1,24 @@
+.container {
+  position: relative;
+  border-top-left-radius: 20px;
+  border-bottom-left-radius: 20px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 400px;
+  height: 100px;
+}
+
+.button:hover{
+border: none;
+}
+
+.main {
+  /* margin: 20px 0; */
+  overflow: auto;
+  height: 91.5%;
+}

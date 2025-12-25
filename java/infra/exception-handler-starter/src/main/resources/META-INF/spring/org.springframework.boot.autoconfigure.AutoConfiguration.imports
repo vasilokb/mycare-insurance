@@ -1,0 +1,3 @@
+ru.astondevs.mycare.starterexceptionhandler.config.BaseExceptionHandlerAutoConfiguration
+ru.astondevs.mycare.starterexceptionhandler.config.ReactiveExceptionHandlerAutoConfiguration
+ru.astondevs.mycare.starterexceptionhandler.config.ServletExceptionHandlerAutoConfiguration

@@ -1,0 +1,190 @@
+stages:
+  - build
+  - package
+  - docker
+  - deploy
+
+default:
+  tags:
+    - dev-java-runner
+
+variables:
+  MAVEN_ARGS: |
+    --settings .m2/settings.xml 
+    --batch-mode 
+    --no-transfer-progress 
+    -Dmaven.plugin.validation=brief 
+    -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository"
+
+.build-template:
+  image: maven:3.9.6
+  stage: build
+  script:
+    - mvn $MAVEN_ARGS clean compile
+
+build:dev:
+  extends: .build-template
+  environment:
+    name: dev
+  only:
+    - develop
+    - merge_requests
+
+build:prod:
+  extends: .build-template
+  tags:
+    - prod-java-runner
+  environment:
+    name: prod
+  only:
+    - main
+
+.package-template:
+  image: maven:3.9.6
+  stage: package
+  script:
+    - mvn $MAVEN_ARGS -DskipTests package
+  artifacts:
+    expire_in: 30 min
+    paths:
+      - target/*.jar
+
+package:dev:
+  extends: .package-template
+  environment:
+    name: dev
+  only:
+    - develop
+
+package:prod:
+  extends: .package-template
+  tags:
+    - prod-java-runner
+  environment:
+    name: prod
+  only:
+    - main
+
+.docker-template:
+  stage: docker
+  image: docker:stable
+  variables:
+    DOCKER_TLS_CERTDIR: ''
+    DOCKER_HOST: tcp://${SERVER_IP}:2375
+    DOCKER_DRIVER: overlay2
+  script:
+    - echo "${AND_DOCKER_REGISTRY_RW_PASS}" | docker login -u ${AND_REGESTRY_USER_RW} ${AND_DOCKER_REGISTRY_NAME} --password-stdin
+    - docker build --tag ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG} . # Сборка Docker образа
+    - docker push ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG} # Публикация Docker образа
+
+docker:dev:
+  extends: .docker-template
+  environment:
+    name: dev
+  dependencies:
+    - package:dev
+  only:
+    - develop
+
+docker:prod:
+  extends: .docker-template
+  tags:
+    - prod-java-runner
+  environment:
+    name: prod
+  dependencies:
+    - package:prod
+  only:
+    - main
+
+.deploy-template:
+  stage: deploy
+  image: docker:stable
+  variables:
+    DOCKER_HOST: tcp://${SERVER_IP}:2375
+  before_script:
+    - docker volume create mongo_data || true
+    - docker rm -f mongodb || true
+    - docker run -d 
+      --restart=always
+      --name mongodb
+      --env-file ${MONGO_ENV}
+      --network my_care
+      --volume mongo_data:/data/db
+      mongo:7.0.5-jammy
+
+    - docker rm -f mongo-express || true
+    - docker run -d
+      --restart=always
+      --name mongo-express
+      --env-file ${MONGO_ENV}
+      --publish 5051:8081
+      --network my_care
+      mongo-express:latest
+
+
+    - echo "${AND_DOCKER_REGISTRY_RW_PASS}" | docker login -u ${AND_REGESTRY_USER_RW} ${AND_DOCKER_REGISTRY_NAME} --password-stdin
+    - docker stop ${CI_PROJECT_NAME} || true
+    - docker rm -v -f ${CI_PROJECT_NAME} || true
+    - docker pull ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  script:
+    - docker run -d
+      --restart=always
+      --name ${CI_PROJECT_NAME}
+      --env-file ${MONGO_ENV}
+      --env "SERVER_IP=${SERVER_IP}"
+      --publish 7009:8089
+      --network my_care
+      ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+
+  after_script:
+    # Очистка ненужных Docker данных
+    - docker system prune -af --filter "label!=keep"
+
+  dependencies: []
+  resource_group: ${CI_ENVIRONMENT_SLUG}
+
+deploy:dev:
+  extends: .deploy-template
+  environment:
+    name: dev
+  only:
+    - develop
+
+deploy:prod:
+  extends: .deploy-template
+  tags:
+    - prod-java-runner
+  environment:
+    name: prod
+  only:
+    - main
+  when: manual
+
+#Deploy:dev:
+#  extends: .deploy-template
+#  variables:
+#    DOCKER_HOST: tcp://${SERVER_IP}:2375
+#  environment:
+#    name: dev
+#  only:
+#    - develop
+
+#Deploy:ift:
+#  extends: .deploy-template
+#  variables:
+#    DOCKER_HOST: tcp://${SERVER_IP}:2375
+#  environment:
+#    name: test
+#  only:
+#    - release
+#
+#Deploy:prod:
+#  extends: .deploy-template
+#  variables:
+#    DOCKER_HOST: tcp://${SERVER_IP}:2375
+#  environment:
+#    name: prod
+#  only:
+#    - main
+#  when: manual

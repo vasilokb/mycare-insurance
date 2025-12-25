@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "type": "object",
+  "properties": {
+    "individual_id": {
+      "type": "string"
+    },
+    "authority_id": {
+      "type": "string"
+    },
+    "code": {
+      "type": "integer"
+    },
+    "status": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "detail": {
+      "type": "null"
+    }
+  },
+  "required": [
+    "individual_id",
+    "authority_id",
+    "code",
+    "status",
+    "title",
+    "detail"
+  ]
+}

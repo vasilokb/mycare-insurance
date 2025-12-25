@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: change_foreign_key_travel_claim_table
+      author: Nazar_Darvesh
+      changes:
+        - dropForeignKeyConstraint:
+            baseTableName: travel_claim
+            constraintName: fk_travel_claim_travel_insurance
+        - dropColumn:
+            tableName: travel_claim
+            columnName: travel_insurance_id
+        - addColumn:
+            tableName: travel_claim
+            columns:
+              - column:
+                  name: travel_agreement_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_travel_claim_travel_agreement
+                    references: travel_agreement(travel_agreement_id)

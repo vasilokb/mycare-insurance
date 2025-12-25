@@ -1,0 +1,26 @@
+mycareFrontend:
+  namespace: front-ins
+  replicas: 1
+  
+  image:
+    repository: ""  # Будет задан в CI
+    tag: ""         # Будет задан в CI
+    pullPolicy: IfNotPresent
+
+  # недостающие параметры
+  containerPort: 8081
+  protocol: TCP
+  typeClusterIP: ClusterIP
+  typeNode: NodePort
+  nodePort: 31080  # Фиксированный порт (30000-32767)
+  
+  requests:
+    cpu: "25m"
+    memory: "3Mi"
+  limits:
+    cpu: "50m"
+    memory: "64Mi"
+
+  cors:
+    enabled: true
+    allowed_origin: "*"      

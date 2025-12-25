@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-client-column-to-address
+      author: Azimov Ruslan
+      changes:
+        - addColumn:
+            tableName: address
+            columns:
+              - column:
+                  name: client_id
+                  type: UUID
+        - addForeignKeyConstraint:
+            baseTableName: address
+            baseColumnNames: client_id
+            constraintName: FK_ADDRESS_ON_CLIENT
+            referencedTableName: client
+            referencedColumnNames: client_id

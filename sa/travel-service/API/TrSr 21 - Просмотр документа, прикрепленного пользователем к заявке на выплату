@@ -1,0 +1,129 @@
+TrSr 21 - Просмотр документа, прикрепленного пользователем к заявке на выплату
+Автор	Дата	Описание	Статус
+Семак Дмитрий 
+22.05.2025 	Создание документа	IN PROGRESS
+1. Назначения
+Данный эндпоинт предназначен для просмотра содержимого документа, прикрепленного пользователем к заявке на выплату по его уникальному идентификатору.
+2. Схема назначения
+ 
+Method	GET
+URL to APIGateway	/api/v1/travel-service/travel-claim-document/{travelClaimDocumentId}
+URL to Service	http://172.17.1.36:7007/api/v1/travel-service/travel-claim-document/{travelClaimDocumentId}
+URL Params	-
+Ссылки	UI-8.16 Посмотреть подробную информацию о заявке на получение выплаты
+US-8.16 Посмотреть подробную информацию о заявке на получение выплаты
+
+Сервис	Travel Service
+
+Схема БД	ERD Travel Service
+
+3. Алгоритм работы
+1.	API Gateway перенаправляет запрос /api/v1/travel-service/travel-claim-document/{travelClaimDocumentId} к сервису TravelService.
+2.	TravelService получает запрос и проверяет его на валидность. Это включает проверку наличия и корректности параметра travelClaimDocumentId. Если валидация проходит успешно, TravelService выполняет запрос к базе данных для извлечения всей необходимой информации о документе с указанным ID. Если все шаги были успешно выполнены, TravelService формирует ответ с кодом статуса 200 OK и отправляет его на API Gateway. 
+1.	если в DB_TRAVEL_SERVICE возникла внутренняя ошибка: 
+1.	TravelService возвращает HTTP/1.1 Status Code 500 Internal Server Error + {body} на APIGateway;
+2.	если данные не найдены: 
+1.	TravelService возвращает HTTP/1.1 Status Code 404 Not Found + {body} на APIGateway
+3.	если DB_TRAVEL_SERVICE не может выполнить запрос: 
+1.	TravelService возвращает HTTP/1.1 Status Code 400 Bad Request + {body} на APIGateway;
+
+3.	Если DB_TRAVEL_SERVICE доступна, то  выполняет запрос и отправляет ответ в TravelService.
+4.	TravelService отправляет на APIGateway HTTP/1.1 Status Code 200 OK + {body} 
+
+4.Описание входных/выходных параметров
+4.1 Входные параметры
+Параметр
+
+	Тип данных
+(Формат)	Маппинг данных	Тип данных
+DB	Обязательность	Описание	Пример
+travelClaimDocumentId	string	travel_service.travel_claim_document.
+travel_claim_document_id 	uuid	Обязательный	Уникальный идентификатор заявки на выплату.	‘456e7890-e12f-34g5-h678-90i123j456kl’
+Пример запроса 
+ 
+curl -X 'GET' \
+  'https://172.17.1.36:7007/api/v1/travel-service/travel-claim-document/456e7890-e12f-34g5-h678-90i123j456kl' \
+  -H 'accept: application/json'
+4.2 Выходные параметры
+STATUS CODE 200 OK + BODY
+Параметр
+
+	Тип данных
+(Формат)	Маппинг данных	Тип данных
+DB
+ 	Обязательность	Описание	Пример	Описание вариантов значения
+travelClaimDocumentId	string (UUID)	travel_service.travel_claim_document.
+travel_claim_document_id	uuid	Обязательный	Уникальный идентификатор документа	"456e7890-e12f-34g5-h678-90i123j456kl"	Не может быть пустым, уникален для каждого заявления
+documentUrl	string	travel_service.travel_claim_document.
+document_url 	varchar(255)	Обязательный	URL, по которому доступен документ.	"https://example.com/documents/damage_photo.jpg"
+Ссылка на размещенный документ.
+documentName	string	travel_service.travel_claim_document.
+document_name	varchar(255)	Обязательный	Название документа.	"damage_photo.jpg"	Имя файла документа.
+uploadDate	string 	travel_service.travel_claim_document.
+upload_date 	datetime	Обязательный	Дата и время загрузки документа в формате ISO 8601.	"2025-05-01T12:34:56Z"	Дата и время, когда документ был загружен в формате "YYYY-MM-DDTHH:MM:SSZ".
+
+JSON example 
+ 
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "travelClaimDocumentId": "456e7890-e12f-34g5-h678-90i123j456kl",
+  "documentUrl": "https://example.com/documents/damage_photo.jpg",
+  "documentName": "damage_photo.jpg",
+  "uploadDate": "2025-05-01T12:34:56Z"
+}
+STATUS CODE 400 BAD REQUEST + BODY
+Параметр 	Тип данных 	Обязательность 	Описание
+status	string	Да	Код ответа
+code	string	Да	Ответ разработчикам
+title	string	Да	Описание для пользователей
+detail	string	Нет	Подробное описание ошибки
+JSON example 
+ 
+HTTP/1.1 400 BAD REQUEST
+Content-Type: application/json
+
+{
+  "status": "400",
+  "code": "BAD_REQUEST",
+  "title": "Некорректный запрос",
+  "detail": "Некорректные данные запроса. Убедитесь, что идентификатор документа указан правильно."
+}
+STATUS CODE 404 NOT FOUND + BODY
+Параметр 	Тип данных 	Обязательность 	Описание
+status	string	Да	Код ответа
+code	string	Да	Ответ разработчикам
+title	string	Да	Описание для пользователей
+detail	string	Нет	Подробное описание ошибки
+JSON example 
+ 
+HTTP/1.1 404 NOT FOUND
+Content-Type: application/json  
+
+{
+  "status": "404",
+  "code": "NOT_FOUND",
+  "title": "Документ не найден",
+  "detail": "Документ с указанным идентификатором не найден. Проверьте идентификатор и попробуйте снова."
+}
+STATUS CODE 500 INTERNAL SERVER ERROR + BODY
+Параметр 	Тип данных 	Обязательность 	Описание
+status	string	Да	Код ответа
+code	string	Да	Ответ разработчикам
+title	string	Да	Описание для пользователей
+detail	string	Нет	Подробное описание ошибки
+JSON example 
+ 
+HTTP/1.1 500 INTERNAL SERVER ERROR
+Content-Type: application/json
+
+{
+  "status": "500",
+  "code": "INTERNAL_SERVER_ERROR",
+  "title": "Внутренняя ошибка сервера",
+  "detail": "На сервере произошла непредвиденная ошибка. Мы уже знаем об этой ошибке и работаем над ее устранением. Пожалуйста, повторите ваш запрос позже."
+}
+
+
+07/06/2025

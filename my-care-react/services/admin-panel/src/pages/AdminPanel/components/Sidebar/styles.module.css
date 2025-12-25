@@ -1,0 +1,39 @@
+.container {
+  display: flex;
+}
+
+.sidebar {
+  width: 250px;
+  flex-shrink: 2;
+  z-index: 999;
+
+}
+
+.content {
+  flex-grow: 1;
+  padding: 16px;
+}
+
+.myIcon {
+  width: 37px;
+  height: 37px;
+}
+
+.customListItem {
+  width: 250px; 
+  height: 45px ;
+}
+
+.customListItemText {
+  font-size: 20px;
+  line-height: 24px;
+  margin-left: -5px;
+}
+
+.arrowBack {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 150px;
+}
+

@@ -1,0 +1,50 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_aviation_program_table
+      author: Nazar_Darvesh
+      changes:
+        - sqlFile:
+            path: ${CHANGELOG_DIR}/v1.0/sql/create-aircraft-type-enum.sql
+        - sqlFile:
+            path: ${CHANGELOG_DIR}/v1.0/sql/create-flight-purpose-enum.sql
+
+        - createTable:
+            tableName: aviation_program
+            columns:
+              - column:
+                  name: aviation_program_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: aircraft_type
+                  type: AircraftType
+                  constraints:
+                    nullable: false
+              - column:
+                  name: flight_purpose
+                  type: FlightPurpose
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount_civil_liability
+                  type: DECIMAL
+                  constraints:
+                    nullable: false
+              - column:
+                  name: pilot_qualification
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: aircraft_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_aviation_program_aircraft
+                    references: aircraft(aircraft_id)
+              - column:
+                  name: people_on_board_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_aviation_program_people_on_board
+                    references: people_on_board(people_on_board_id)

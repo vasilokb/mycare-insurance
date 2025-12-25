@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-positive-constraints-to-risk-insurance
+      author: Igor Borzenkov
+      preConditions:
+        - tableExists:
+            tableName: risk_insurance
+        - columnExists:
+            tableName: risk_insurance
+            columnName: cost
+      changes:
+          - sql:
+              sql: UPDATE risk_service.risk_insurance SET cost = 1 WHERE cost <= 0
+          - sql:
+              sql: ALTER TABLE risk_service.risk_insurance ADD CONSTRAINT costs_positive CHECK (cost > 0)

@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-workdays-type
+      author: Ruslan Radevich
+      changes:
+        - sqlFile:
+            path: classpath:db/changelog/v1.0/sql/02-created-enums-for-table-office-work-days.sql
+  - changeSet:
+      id: update-column-work-days
+      author: Ruslan Radevich
+      changes:
+        - sql:
+            sql:
+              ALTER TABLE office
+              ALTER COLUMN work_days TYPE info_service_new.WorkDays USING work_days::info_service_new.WorkDays;

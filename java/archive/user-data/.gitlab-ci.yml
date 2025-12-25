@@ -1,0 +1,191 @@
+include:
+  - project: 'aston/my-care/services/postgresql-pgadmin'
+    ref: develop
+    file:
+      - '.templates/liquibase.yml'
+
+stages:
+  - build
+#  - test
+  - docker
+  # - deploy
+  # - db-migration
+  # - auto_merge
+
+variables:
+  GIT_DEPTH: 0
+  MAVEN_ARGS: "-s .m2/settings.xml --batch-mode --no-transfer-progress -Dmaven.plugin.validation=brief -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository"
+
+Build:
+  stage: build
+  tags:
+    - runner-java
+  image: maven:latest
+  script:
+    - mvn clean package -Dmaven.test.skip=true
+  after_script:
+    - mkdir /builds/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/target
+    - find ./user-* -name "*.jar" -type f -exec mv {} /builds/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/target/ \;
+    - mv ./user-db/target/classes/db/changelog/ /builds/$CI_PROJECT_NAMESPACE/$CI_PROJECT_NAME/target/
+    - mvn deploy -DaltDeploymentRepository=nexus::default::https://nexus.astondevs.ru/repository/MyCare-maven/
+  cache:
+    key: $CI_PROJECT_NAME
+    paths:
+      - .m2/repository
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - target
+  allow_failure: false
+
+# Test:
+#   stage: test
+#   tags:
+#     - runner-java
+#   image: maven:latest
+#   script:
+#     - mvn test-compile
+#     - mvn surefire:test
+#   dependencies:
+#     - Build
+#   cache:
+#     key: $CI_PROJECT_NAME
+#     paths:
+#       - .m2/repository
+#   artifacts:
+#     expire_in: 1 week
+#     paths:
+#       - target
+#   allow_failure: false
+
+Docker:
+  stage: docker
+  image: docker:stable
+  variables:
+    DOCKER_TLS_CERTDIR: ''
+    DOCKER_HOST: tcp://172.17.1.61:2375
+    DOCKER_DRIVER: overlay2
+  script:
+    - echo "${AND_DOCKER_REGISTRY_RW_PASS}" | docker login -u ${AND_REGESTRY_USER_RW} ${AND_DOCKER_REGISTRY_NAME} --password-stdin
+    - docker build --tag ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG} .
+    - docker push ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  # needs:
+    # - job: Test 
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "release"'
+      when: always
+    - if: '$CI_MERGE_REQUEST_IID == null'
+      when: manual
+  allow_failure: true
+
+.deploy-template:
+  stage: deploy
+  tags:
+    - runner-java
+  image: docker:stable
+  before_script:
+    - echo "${AND_DOCKER_REGISTRY_RW_PASS}" | docker login -u ${AND_REGESTRY_USER_RW} ${AND_DOCKER_REGISTRY_NAME} --password-stdin
+    - docker stop ${CI_PROJECT_NAME} || true
+    - docker rm -v -f ${CI_PROJECT_NAME} || true
+    # - docker pull ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  script:
+    - docker rm -v -f ${CI_PROJECT_NAME} || true
+    # - docker run -d --restart=always --name ${CI_PROJECT_NAME}
+      # --env-file ${ENV_FILE}
+      # --publish 7003:8080
+      # --volume user-data_changelog:/changelog:ro
+      # --network my_care
+      # ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  after_script:
+    # - sleep 15
+    # - docker cp user-data:/changelog /home/devops/my_care/java/user-data/changelog
+    # - docker restart liquibase
+    - docker system prune -af --filter "label!=keep"
+  dependencies: []
+  resource_group: ${CI_ENVIRONMENT_SLUG}
+
+# Deploy:dev:
+#   extends: .deploy-template
+#   variables:
+#     DOCKER_HOST: tcp://172.17.1.36:2375
+#   environment:
+#     name: dev
+#   only:
+#     - develop
+
+# Deploy:test:
+#   extends: .deploy-template
+#   variables:
+#     DOCKER_HOST: tcp://172.17.1.83:2375
+#   environment:
+#     name: test
+#   only:
+#     - release
+
+# Deploy:prod:
+#   extends: .deploy-template
+#   variables:
+#     DOCKER_HOST: tcp://172.17.1.61:2375
+#   environment:
+#     name: prod
+#   only:
+#     - main
+#   when: manual
+
+# Deploy:feature2dev:
+#   extends: .deploy-template
+#   variables:
+#     DOCKER_HOST: tcp://172.17.1.36:2375
+#   environment:
+#     name: dev
+#   except:
+#     - main
+#     - develop
+#     - release
+#   when: manual
+#   allow_failure: true
+
+# migrate_service:dev:
+#   stage: db-migration
+#   extends: .liquibase-template
+#   variables:
+#     DOCKER_HOST: tcp://172.17.1.36:2375
+#     VOLUME_CHANGELOG: ${CI_PROJECT_NAME}_changelog
+#   only:
+#     - develop
+
+# migrate_service:test:
+#   stage: db-migration
+#   extends: .liquibase-template
+#   variables:
+#     DOCKER_HOST: tcp://172.17.1.83:2375
+#     VOLUME_CHANGELOG: ${CI_PROJECT_NAME}_changelog
+#   only:
+#     - release
+
+# migrate_service:prod:
+#   stage: db-migration
+#   extends: .liquibase-template
+#   variables:
+#     DOCKER_HOST: tcp://172.17.1.61:2375
+#     VOLUME_CHANGELOG: ${CI_PROJECT_NAME}_changelog
+#   only:
+#     - main
+#   needs:
+#     - Deploy:prod
+
+# Auto_merge:develop2release:
+#   stage: auto_merge
+#   tags:
+#     - runner-java
+#   image: docker:git
+#   script:
+#     - echo "Auto merge from develop to release"
+#     - git config --global user.email "mycare@astondevs.ru"
+#     - git config --global user.name "MyCare"
+#     - git checkout release
+#     - git merge origin/develop --no-ff -m "Automated merge from develop to release"
+#     - git remote set-url origin "https://oauth2:$ACCESS_TOKEN@git.astondevs.ru/$CI_PROJECT_PATH.git"
+#     - git push origin release
+#   only:
+#     - develop

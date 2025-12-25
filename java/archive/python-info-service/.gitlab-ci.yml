@@ -1,0 +1,146 @@
+# default:
+#   image: python:3.11-bullseye
+
+# mypy:
+#   stage: test
+#   script:
+#    - pip install mypy --quiet
+#    - mypy --install-types --ignore-missing-imports --non-interactive --exclude venv 
+#     --exclude migrations.*.py$ .
+
+# ruff:
+#   stage: test
+#   script:
+#     - pip install ruff
+#     - ruff check
+
+stages:
+  - test
+  - docker
+  # - deploy
+  # - auto_merge
+
+variables:
+  GIT_DEPTH: 0
+
+Test:mypy:
+  stage: test
+  image: python:3.11-bullseye
+  tags:
+    - runner-python
+  script:
+    - pip install mypy --quiet
+    - mypy --install-types --ignore-missing-imports --non-interactive --exclude venv
+      --exclude migrations.*.py$ .
+
+Test:ruff:
+  stage: test
+  image: python:3.11-bullseye
+  needs: ["Test:mypy"]
+  tags:
+    - runner-python
+  script:
+    - pip install ruff
+    - ruff check
+
+Docker:
+  stage: docker
+  image: docker:stable
+  variables:
+    DOCKER_TLS_CERTDIR: ''
+    DOCKER_HOST: tcp://172.17.1.36:2375
+    DOCKER_DRIVER: overlay2
+  script:
+    - echo "${AND_DOCKER_REGISTRY_RW_PASS}" | docker login -u ${AND_REGESTRY_USER_RW} ${AND_DOCKER_REGISTRY_NAME} --password-stdin
+    - docker build -f infra/Dockerfile --tag ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG} .
+    - docker push ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "release"'
+      when: always
+    - if: '$CI_MERGE_REQUEST_IID == null'
+      when: manual
+ # allow_failure: true
+
+.deploy-template:
+  stage: deploy
+  image: docker:stable
+  tags:
+    - runner-python
+  before_script:
+    - echo "${AND_DOCKER_REGISTRY_RW_PASS}" | docker login -u ${AND_REGESTRY_USER_RW} ${AND_DOCKER_REGISTRY_NAME} --password-stdin
+    - docker stop ${CI_PROJECT_NAME} || true
+    - docker rm -v -f ${CI_PROJECT_NAME} || true
+    - docker pull ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  script:
+    - docker run -d --restart=always --name ${CI_PROJECT_NAME}
+      --publish 8000:8000
+      --env-file ${ENV_FILE}
+      --volume /home/devops/my_care/python/info-service:/app
+      --network my_care
+      ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  after_script:
+    - docker system prune -af --filter "label!=keep"
+  dependencies: []
+  resource_group: ${CI_ENVIRONMENT_SLUG}
+
+# Deploy:dev:
+  # extends: .deploy-template
+  # variables:
+    # DOCKER_HOST: tcp://172.17.1.36:2375
+    # ENV_FILE: ${ENV_develop}
+  # environment:
+    # name: dev
+  # only:
+    # - develop
+
+# Deploy:test:
+#   when: manual
+#   extends: .deploy-template
+#   variables:
+#     DOCKER_HOST: tcp://172.17.1.36:2375
+#     ENV_FILE: ${ENV_release}
+#   environment:
+#     name: test
+#   only:
+#     - release
+
+# Deploy:prod:
+#   extends: .deploy-template
+#   variables:
+#     DOCKER_HOST: tcp://172.17.1.61:2375
+#     ENV_FILE: ${ENV_main}
+#   environment:
+#     name: prod
+#   only:
+#     - main
+#   when: manual
+
+# Deploy:feature2dev:
+#   extends: .deploy-template
+#   variables:
+#     DOCKER_HOST: tcp://172.17.1.36:2375
+#     ENV_FILE: ${ENV_develop}
+#   environment:
+#     name: dev
+#   except:
+#     - main
+#     - develop
+#     - release
+#   when: manual
+#   allow_failure: true
+
+# Auto_merge:develop2release:
+#   stage: auto_merge
+#   tags:
+#     - runner-python
+#   image: docker:git
+#   script:
+#     - echo "Auto merge from develop to release"
+#     - git config --global user.email "mycare@astondevs.ru"
+#     - git config --global user.name "MyCare"
+#     - git checkout release
+#     - git merge origin/develop --no-ff -m "Automated merge from develop to release"
+#     - git remote set-url origin "https://oauth2:$ACCESS_TOKEN@git.astondevs.ru/$CI_PROJECT_PATH.git"
+#     - git push origin release
+#   only:
+#     - develop

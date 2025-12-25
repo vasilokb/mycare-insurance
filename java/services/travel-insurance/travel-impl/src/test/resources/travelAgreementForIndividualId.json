@@ -1,0 +1,11 @@
+{
+    "travelAgreementId": "123e4567-e89b-12d3-a456-426614174006",
+    "travelInsuranceId": "223e4567-e89b-12d3-a456-426614174007",
+    "date": "2025-01-07",
+    "isActive": true,
+    "paymentStatus": "PAID",
+    "agreementNumber": "TRAVEL-000123456",
+    "startDate": "2025-01-07",
+    "endDate": "2026-01-07",
+    "travelProgramType": "BASIC"
+}

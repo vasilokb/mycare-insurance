@@ -1,0 +1,15 @@
+{{ define "mattermost.text" }}
+{{- /* Перебираем все алерты */ -}}
+{{- range .Alerts }}
+**Alert:** {{ .Labels.alertname | default "No name" }}
+**Severity:** {{ .Labels.severity | default "unknown" }}
+**Instance:** {{ .Labels.instance | default "unknown" }}
+**Description:** {{ .Annotations.description | default "No description provided" }}
+**Summary:** {{ .Annotations.summary | default "No summary provided" }}
+
+---
+{{- end }}
+{{- if eq (len .Alerts) 0 }}
+No alerts to display.
+{{- end }}
+{{ end }}

@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: ${APPLICATION_NAME}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://${SERVER_IP}:${SERVER_PORT}/eureka
+    fetch-registry: false
+    register-with-eureka: false
+  instance:
+    prefer-ip-address: true
+    hostname: ${SERVER_IP}
+
+server:
+  port: ${SERVER_PORT}
+
+logging:
+  level:
+    com.netflix.eureka: OFF
+    com.netflix.discovery: OFF

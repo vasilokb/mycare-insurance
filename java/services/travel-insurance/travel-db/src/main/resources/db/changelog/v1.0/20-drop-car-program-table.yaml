@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: drop_car_program_table
+      author: Nazar_Darvesh
+      preConditions:
+        - onFail: "MARK_RAN"
+        - tableExists:
+            tableName: "car_program"
+      changes:
+        - dropTable:
+            tableName: car_program
+            cascadeConstraints: true

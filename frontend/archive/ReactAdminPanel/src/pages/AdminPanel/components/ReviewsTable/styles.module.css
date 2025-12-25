@@ -1,0 +1,17 @@
+.container {
+  margin-top: 28px;
+}
+
+.table {
+  min-width: 650px;
+}
+
+.actionButton {
+  width: 120px;
+  height: 37px;
+  margin-top: 5px;
+}
+
+.tableCell {
+  border-bottom: 1px solid rgb(196, 195, 195);
+}

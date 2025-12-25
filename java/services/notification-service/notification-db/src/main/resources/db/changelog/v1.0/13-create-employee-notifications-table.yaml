@@ -1,0 +1,29 @@
+databaseChangeLog:
+- changeSet:
+    id: create-employee-notifications
+    author: Mikhail Ermakov
+    changes:
+      - createTable:
+          tableName: employee_notifications
+          columns:
+            - column:
+                name: id
+                type: uuid
+                constraints:
+                  primaryKey: true
+                  nullable: false
+            - column:
+                name: component
+                type: varchar(50)
+                constraints:
+                  nullable: false
+            - column:
+                name: employee_id
+                type: uuid
+                constraints:
+                  nullable: false
+            - column:
+                name: notification_id
+                type: uuid
+                constraints:
+                  nullable: false

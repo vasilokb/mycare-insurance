@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-outbox-table
+      author: Alexandr_Vasilev
+      changes:
+        - createTable:
+            tableName: outbox
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: load_message
+                  type: JSON
+                  constraints:
+                    nullable: false
+              - column:
+                  name: creation_date
+                  type: DATE
+
+

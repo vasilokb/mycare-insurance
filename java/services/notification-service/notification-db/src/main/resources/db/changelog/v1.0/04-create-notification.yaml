@@ -1,0 +1,55 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-notification
+      author: pavel
+      changes:
+        - createTable:
+            tableName: notification
+            columns:
+              - column:
+                  name: notification_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: individual_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: template_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: notification_service.Status
+                  constraints:
+                    nullable: false
+                  defaultValueComputed: "'PENDING'::notification_service.Status"
+              - column:
+                  name: priority
+                  type: smallint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: scheduled_time
+                  type: datetime
+              - column:
+                  name: notification_timestamp
+                  type: timestamp
+              - column:
+                  name: email
+                  type: varchar(130)
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: notification
+            baseColumnNames: template_id
+            referencedTableName: template
+            referencedColumnNames: template_id
+            constraintName: fk_notification_template_id
+
+        - sql:
+            sql: ALTER TABLE notification ADD CONSTRAINT chk_notification_priority_range CHECK (priority BETWEEN 1 AND 10)

@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_enum_types
+      author: Pavel Bakanov
+      changes:
+        - sql:
+            sql: CREATE TYPE notification_service.Status AS ENUM ('PENDING', 'SENT', 'ERROR', 'FAILED', 'CANCELED', 'PROCESSING')
+        - sql:
+            sql: CREATE TYPE notification_service.LogType AS ENUM ('INFO', 'WARNING', 'ERROR', 'DEBUG')
+        - sql:
+            sql: CREATE TYPE notification_service.TemplateType AS ENUM ('REGISTRATION', 'APPLICATION_PAYMENT', 'APPLICATION_STATUS')
+        - sql:
+            sql: CREATE TYPE notification_service.QueueStatus AS ENUM ('PENDING', 'PROCESSING', 'PROCESSED', 'ERROR', 'RETRYING', 'CANCELED')

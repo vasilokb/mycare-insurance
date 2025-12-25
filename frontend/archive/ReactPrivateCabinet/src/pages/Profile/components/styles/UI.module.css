@@ -1,0 +1,20 @@
+.error {
+  color: var(--error-color);
+  margin-left: 14px;
+  height: 1.25rem;
+  font-size: 0.75rem;
+}
+
+.checkbox {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.datepicker {
+  display: flex;
+  flex-direction: column;
+}
+
+.submit {
+  width: 50%;
+}

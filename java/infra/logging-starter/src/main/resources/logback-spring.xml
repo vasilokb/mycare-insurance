@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+  <springProperty scope="context" name="appName" source="spring.application.name" defaultValue="unknown-service"/>
+
+  <appender name="jsonConsole" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+
+      <includeMdcKeyName>traceId</includeMdcKeyName>
+      <includeMdcKeyName>spanId</includeMdcKeyName>
+      <includeMdcKeyName>parentId</includeMdcKeyName>
+
+      <customFields>{"service.name":"${appName}"}</customFields>
+
+      <timestamp>
+        <fieldName>@timestamp</fieldName>
+        <timeZone>UTC</timeZone>
+      </timestamp>
+
+      <version/>
+
+      <logLevel>
+        <fieldName>log.level</fieldName>
+      </logLevel>
+
+      <loggerName>
+        <fieldName>log.logger</fieldName>
+      </loggerName>
+
+      <threadName>
+        <fieldName>process.thread.name</fieldName>
+      </threadName>
+
+      <message>
+        <fieldName>message</fieldName>
+      </message>
+
+      <mdc>
+        <excludeMdcKeyName>traceId</excludeMdcKeyName>
+        <excludeMdcKeyName>spanId</excludeMdcKeyName>
+        <excludeMdcKeyName>parentId</excludeMdcKeyName>
+      </mdc>
+
+      <arguments>
+        <includeNonStructuredArguments>false</includeNonStructuredArguments>
+      </arguments>
+
+      <stackTrace>
+        <fieldName>error.stack_trace</fieldName>
+        <throwableConverter class="net.logstash.logback.stacktrace.ShortenedThrowableConverter">
+          <maxDepthPerThrowable>30</maxDepthPerThrowable>
+          <maxLength>4096</maxLength>
+          <rootCauseFirst>true</rootCauseFirst>
+          <exclude>sun\.reflect\..*</exclude>
+          <exclude>java\.lang\.reflect\..*</exclude>
+          <exclude>net\.sf\.cglib\.proxy\..*</exclude>
+          <exclude>org\.springframework\.aop\..*</exclude>
+        </throwableConverter>
+      </stackTrace>
+    </encoder>
+  </appender>
+
+  <appender name="asyncJsonConsole" class="ch.qos.logback.classic.AsyncAppender">
+    <queueSize>512</queueSize>
+    <discardingThreshold>0</discardingThreshold>
+    <includeCallerData>false</includeCallerData>
+    <neverBlock>false</neverBlock> <appender-ref ref="jsonConsole"/>
+  </appender>
+
+  <root level="INFO">
+    <appender-ref ref="asyncJsonConsole"/>
+  </root>
+</configuration>

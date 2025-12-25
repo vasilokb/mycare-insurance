@@ -1,0 +1,33 @@
+databaseChangeLog:
+- changeSet:
+    id: add-client-columns
+    author: Artem Kondratovich
+    changes:
+      - addColumn:
+          tableName: client
+          columns:
+          - column:
+              name: series
+              type: VARCHAR(4)
+              constraints:
+                nullable: false
+          - column:
+              name: number
+              type: VARCHAR(6)
+              constraints:
+                nullable: false
+          - column:
+              name: issued_by
+              type: VARCHAR(100)
+              constraints:
+                nullable: false
+          - column:
+              name: issue_date
+              type: date
+              constraints:
+                nullable: false
+          - column:
+              name: email
+              type: VARCHAR(130)
+              constraints:
+                nullable: false

@@ -1,0 +1,56 @@
+
+.promo {
+  padding: 40px;
+  width: 100%;
+  border-radius: 30px;
+  background-size: cover;
+  border: 1px solid rgb(255, 255, 255);
+ }
+ 
+ .promoTitle.promoTitle {
+  margin-bottom: 30px;
+  display: block;
+  color: white;
+  border-radius: 15px;
+  width: fit-content;
+  background-color: #78018157;
+  padding: 10px;
+ }
+ 
+ .listElemMark.listElemMark {
+   min-width: 40px;
+ }
+ 
+ .promoBtn {
+   margin-top: 30px;
+   display: block;
+ }
+ 
+ .promoAuthLink {
+   margin-top: 30px;
+ } 
+ 
+ .textWrapper {
+   width: fit-content;
+   min-width: 500px;
+   background-color: rgba(255, 255, 255, 0.879);
+   padding: 30px;
+   border-radius: 10px;
+ }
+ 
+ .listItemText {
+   font-style: italic;
+   font-size: 24px;
+ }
+ 
+ @media (max-width: 600px) {
+   .textWrapper {
+     min-width: unset;
+     width: 100%;
+     padding: 10px;
+   }
+ 
+   .promo {
+     padding: 20px;
+    }
+ }

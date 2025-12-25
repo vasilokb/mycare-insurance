@@ -1,0 +1,40 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-log
+      author: Pavel Bakanov
+      changes:
+        - createTable:
+            schemaName: notification_service
+            tableName: log
+            columns:
+              - column:
+                  name: log_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: notification_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: log_message
+                  type: varchar(250)
+              - column:
+                  name: log_type
+                  type: notification_service.LogType
+                  constraints:
+                    nullable: false
+              - column:
+                  name: log_timestamp
+                  type: timestamp
+                  defaultValueComputed: "CURRENT_TIMESTAMP"
+
+        - addForeignKeyConstraint:
+            baseTableSchemaName: notification_service
+            baseTableName: log
+            baseColumnNames: notification_id
+            referencedTableSchemaName: notification_service
+            referencedTableName: notification
+            referencedColumnNames: notification_id
+            constraintName: fk_log_notification_id

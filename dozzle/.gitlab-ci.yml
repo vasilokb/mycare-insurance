@@ -1,0 +1,47 @@
+---
+stages: 
+  - deploy
+  - test
+
+deploy_to_dev:
+  when: manual
+  stage: deploy
+  image: docker:latest
+  script:
+    - docker stop $APP || true
+    - docker rm $APP || true
+    - docker compose -f ${DOCKERCOMPOSE_PATH} down || true
+    - docker compose -f ${DOCKERCOMPOSE_PATH} up --force-recreate -d
+  variables:
+    DOCKERCOMPOSE_PATH: ${CI_PROJECT_DIR}/compose.yml
+    DOCKER_TLS_CERTDIR: ''
+    DOCKER_HOST: tcp://172.17.1.61:2375
+    DOCKER_DRIVER: overlay2
+  tags: 
+    - runner-free
+conteiners_on_develop_stand:
+  stage: test
+  image: docker:stable
+  variables:
+    DOCKERCOMPOSE_PATH: ${CI_PROJECT_DIR}/compose.yml
+    DOCKER_TLS_CERTDIR: ''
+    DOCKER_HOST: tcp://172.17.1.61:2375
+    DOCKER_DRIVER: overlay2
+  script:
+    - docker ps
+  tags:
+    - runner-free
+
+conteiners_on_production_stand:
+  stage: test
+  image: docker:stable
+  variables:
+    DOCKERCOMPOSE_PATH: ${CI_PROJECT_DIR}/compose.yml
+    DOCKER_TLS_CERTDIR: ''
+    DOCKER_HOST: tcp://172.17.1.36:2375
+    DOCKER_DRIVER: overlay2
+  script:
+    - docker ps
+  tags:
+    - runner-free
+...

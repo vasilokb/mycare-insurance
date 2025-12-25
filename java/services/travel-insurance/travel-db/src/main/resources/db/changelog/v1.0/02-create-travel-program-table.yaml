@@ -1,0 +1,76 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_travel_program_table
+      author: Aleksandr_Bratchin
+      changes:
+        - sqlFile:
+              path: ${CHANGELOG_DIR}/v1.0/sql/create-travel-program-type-enum.sql
+
+        - createTable:
+            tableName: travel_program
+            columns:
+              - column:
+                  name: travel_program_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: travel_program_type
+                  type: TravelProgramType
+                  constraints:
+                    nullable: false
+              - column:
+                  name: medical_cost
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: medical_transportation
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: death_repatriation
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: emerg_stomatology
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: transport_cost
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: urgent_messages
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: lost_documents
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: legal_support
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: baggage
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: third_liability
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: observation
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false

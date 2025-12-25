@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: drop_columns_from-apartment_property
+      author: Pavel_Zhykhar
+      changes:
+        - dropColumn:
+            tableName: apartment_property
+            columnName: is_chattel
+        - dropColumn:
+            tableName: apartment_property
+            columnName: cost_chattel

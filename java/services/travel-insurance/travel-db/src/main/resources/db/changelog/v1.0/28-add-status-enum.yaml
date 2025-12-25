@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: add_status_enum
+      author: Nazar_Darvesh
+      changes:
+        - sqlFile:
+            path: ${CHANGELOG_DIR}/v1.0/sql/create-status-enum.sql

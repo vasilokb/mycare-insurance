@@ -1,0 +1,97 @@
+services:
+  postgres:
+    container_name: postgres
+    image: postgres:14-alpine
+    command:
+      - "postgres"
+      - "-c"
+      - "config_file=/etc/postgresql.conf"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - /opt/my_care/postgres:/var/lib/postgresql/data
+      - /home/devops/my_care/postgres/postgresql.conf:/etc/postgresql.conf:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: '1'
+          memory: 4G
+    networks:
+      - my_care
+
+  # liquibase:
+  #   container_name: liquibase
+  #   image: liquibase/liquibase:latest
+  #   depends_on:
+  #     - postgres
+  #   # environment:
+  #     # LIQUIBASE_URL: jdbc:postgresql://postgres:5432/mycrdb
+  #     # LIQUIBASE_USERNAME: ${POSTGRES_USER}
+  #     # LIQUIBASE_PASSWORD: ${POSTGRES_PASSWORD}
+  #     # LIQUIBASE_CHANGELOG: /liquibase/changelog/changelog-master.yml
+  #   volumes:
+  #     - /var/lib/docker/volumes/user-data_changelog/_data:/liquibase/db/changelog
+  #   restart: always
+  #   networks:
+  #     - my_care
+  #   entrypoint: ["sh", "-c", "liquibase --changeLogFile=/db/changelog/changelog-master.yml --url=${POSTGRES_HOST} --username=${POSTGRES_USER} --password=${POSTGRES_PASSWORD} update && tail -f /dev/null"]
+
+  pgadmin:
+    container_name: pgadmin
+    image: dpage/pgadmin4:7.2
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    ports:
+      - "5050:80"
+    restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 1G
+    networks:
+      - my_care
+
+  postgres_exporter:
+    container_name: postgres_exporter
+    image: prometheuscommunity/postgres-exporter:v0.10.1
+    environment:
+      DATA_SOURCE_URI: "postgres:5432/mycrdb?sslmode=disable"
+      DATA_SOURCE_USER: ${POSTGRES_USER}
+      DATA_SOURCE_PASS: ${POSTGRES_PASSWORD}
+      PG_EXPORTER_EXTEND_QUERY_PATH: "/etc/postgres_exporter/queries.yaml"
+    volumes:
+       - /home/devops/my_care/postgres/queries.yaml:/etc/postgres_exporter.queries.yaml:ro
+    ports:
+      - "9187:9187"
+    restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: '0.2'
+          memory: 500M
+    networks:
+      - my_care
+
+volumes:
+   pgadmin-data:
+    external: true
+
+networks:
+  my_care:
+    external: true

@@ -1,0 +1,83 @@
+server:
+  port: ${SERVER_PORT}
+
+spring:
+  application:
+    name: ${APPLICATION_NAME}
+  datasource:
+    url: ${DATASOURCE_URL}
+    username: ${DATASOURCE_USERNAME}
+    password: ${DATASOURCE_PASSWORD}
+    driver-class-name: ${DATASOURCE_DRIVER}
+  liquibase:
+    enabled: ${MIGRATION_ENABLED}
+    change-log: ${CHANGELOG_DIR}/${CHANGELOG_FILE}
+    default-schema: ${DEFAULT_SCHEMA}
+    liquibase-schema: ${MIGRATION_SCHEMA}
+  jpa:
+    show-sql: ${SHOW_SQL}
+    properties:
+      hibernate:
+        show_sql: ${SHOW_SQL}
+        format_sql: ${SHOW_SQL}
+        ddl-auto: validate
+        default_schema: ${DEFAULT_SCHEMA}
+  servlet:
+    multipart:
+      max-file-size: 25MB
+      max-request-size: 252MB
+      enabled: true
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 60000
+            read-timeout: 20000
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    producer:
+      key-serializer: ${KAFKA_PRODUCER_KEY_SERIALIZER}
+      value-serializer: ${KAFKA_PRODUCER_VALUE_SERIALIZER}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://${SERVER_IP}:${EUREKA_PORT}/eureka
+  instance:
+    prefer-ip-address: true
+
+mycare:
+  kafka:
+    producer:
+      topicNames:
+        block: block-events
+        update: update-vacancy-event
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0
+    baggage:
+      enabled: true
+      remote-fields:
+        - correlation-id
+        - client-id
+        - user-agent
+        - ip-address
+      correlation:
+        fields:
+          - correlation-id
+          - client-id
+          - user-agent
+          - ip-address
+    propagation:
+      type: W3C
+  zipkin:
+    tracing:
+      endpoint: "http://zipkin:9411/api/v2/spans"

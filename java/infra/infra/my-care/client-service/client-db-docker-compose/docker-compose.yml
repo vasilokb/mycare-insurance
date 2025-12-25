@@ -1,0 +1,28 @@
+services:
+  client_db:
+    image: postgres:16.3-alpine
+    container_name: client_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: client_db
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+    ports:
+      - "5444:5432"
+    volumes:
+      - "client_db:/var/lib/postgresql/data"
+      - "./init-scripts:/docker-entrypoint-initdb.d"
+    networks:
+      - my_care
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -d user_db -U admin" ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+volumes:
+  client_db:
+    name: client_db
+networks:
+  my_care:
+    name: my_care
+    external: false

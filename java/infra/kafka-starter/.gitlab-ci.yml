@@ -1,0 +1,33 @@
+image: maven:3.9.6
+
+stages:
+  - build
+  - deploy
+
+default:
+  tags:
+    - prod-java-runner
+
+variables:
+  MAVEN_ARGS: |
+    --settings .m2/settings.xml 
+    --batch-mode 
+    --no-transfer-progress 
+    -Dmaven.plugin.validation=brief 
+    -Dmaven.repo.local=${CI_PROJECT_DIR}/.m2/repository
+
+build:
+  stage: build
+  script:
+    - mvn $MAVEN_ARGS clean install
+    - mvn $MAVEN_ARGS deploy
+  only:
+    - main
+    - merge_requests
+
+deploy:
+  stage: deploy
+  script:
+    - mvn $MAVEN_ARGS deploy
+  only:
+    - main

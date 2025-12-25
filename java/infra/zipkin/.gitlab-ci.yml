@@ -1,0 +1,39 @@
+stages:
+  - deploy
+#re-deploy
+.deploy-template:
+  stage: deploy
+  image: docker:latest
+  tags:
+    - dev-java-runner
+  script:
+    - docker pull openzipkin/zipkin:3.0.0
+    - docker pull mysql:8.0
+    - cd "$CI_PROJECT_DIR"
+    - docker compose -f docker-compose.yml down || true
+    - docker compose -f docker-compose.yml up --force-recreate -d
+  after_script:
+    - docker exec -i mysql mysql -uroot -prootpass zipkin < ./sql/schema.sql || true
+  dependencies: [ ]
+  resource_group: ${CI_ENVIRONMENT_SLUG}
+
+Deploy:dev:
+  extends: .deploy-template
+  environment:
+    name: dev
+  only:
+    - develop
+
+# Deploy:test:
+#   extends: .deploy-template
+#   environment:
+#     name: test
+#   only:
+#     - release
+
+# Deploy:prod:
+#   extends: .deploy-template
+#   environment:
+#     name: prod
+#   only:
+#     - main

@@ -1,0 +1,382 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: ${APPLICATION_NAME:api-gateway}
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:password}
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:7000/realms/my-care-realm}
+
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: ${GATEWAY_DISCOVERY_ENABLED:true}
+          lower-case-service-id: true
+
+      default-filters:
+        - PreserveHostHeader=true
+        - RemoveRequestHeader=Cookie
+        - RemoveRequestHeader=Set-Cookie
+        - name: RequestRateLimiter
+          args:
+            rate-limiter: "#{@dynamicRateLimiter}"
+            key-resolver: "#{@userKeyResolver}"
+            statusCode: TOO_MANY_REQUESTS
+        - name: Retry
+          args:
+            retries: 3
+            statuses:
+              - INTERNAL_SERVER_ERROR
+              - BAD_GATEWAY
+              - SERVICE_UNAVAILABLE
+              - GATEWAY_TIMEOUT
+            methods:
+              - GET
+            exceptions:
+              - java.io.IOException
+              - java.net.ConnectException
+              - java.util.concurrent.TimeoutException
+            backoff:
+              firstBackoff: 500ms
+              maxBackoff: 5000ms
+              factor: 2
+              basedOnPreviousValue: false
+        - name: CircuitBreaker
+          args:
+            name: CircuitBreakerFallback
+            fallbackUri: forward:/fallback/service
+            statusCodes:
+              - INTERNAL_SERVER_ERROR
+              - BAD_GATEWAY
+              - SERVICE_UNAVAILABLE
+              - GATEWAY_TIMEOUT
+
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOriginPatterns: ${GATEWAY_CORS_ALLOWED_ORIGINS:["http://localhost:3000","http://localhost:3001","http://172.17.1.36","http://172.17.1.72:31021"]}
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            exposedHeaders:
+              - Authorization
+              - X-User-Id
+              - X-Keycloak-Id
+              - X-User-Roles
+              - X-Auth-Token
+            allowCredentials: true
+            maxAge: ${GATEWAY_CORS_MAX_AGE:3600}
+
+      routes:
+        - id: user
+          uri: lb://user-service
+          predicates:
+            - Path=/api/v1/user-service/**
+
+        - id: auto
+          uri: lb://auto-service
+          predicates:
+            - Path=/api/v1/auto-service/**
+
+        - id: info
+          uri: lb://info-service
+          predicates:
+            - Path=/api/v1/info-service-new/**
+
+        - id: risks
+          uri: lb://risks-service
+          predicates:
+            - Path=/api/v1/risks-service/**
+
+        - id: property
+          uri: lb://property-service
+          predicates:
+            - Path=/api/v1/property-service/**
+
+        - id: promo
+          uri: lb://promo-service
+          predicates:
+            - Path=/api/v1/promo-service/**
+
+        - id: employee
+          uri: lb://employee-service
+          predicates:
+            - Path=/api/v1/employee-service/**
+
+        - id: travel
+          uri: lb://travel-service
+          predicates:
+            - Path=/api/v1/travel-service/**
+
+        - id: dms
+          uri: lb://dms-service
+          predicates:
+            - Path=/api/v1/dms-service/**
+
+        - id: client
+          uri: lb://client-service
+          predicates:
+            - Path=/api/v1/client-service/**
+
+        - id: storage
+          uri: lb://storage-service
+          predicates:
+            - Path=/api/v1/storage-service/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://${SERVER_IP:localhost}:${EUREKA_PORT:8761}/eureka
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+
+  tracing:
+    enabled: true
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
+    baggage:
+      enabled: true
+      remote-fields:
+        - correlation-id
+        - client-id
+        - user-agent
+        - ip-address
+      correlation:
+        fields:
+          - correlation-id
+          - client-id
+          - user-agent
+          - ip-address
+    propagation:
+      type: W3C
+
+  zipkin:
+    tracing:
+      endpoint: "http://zipkin:9411/api/v2/spans"
+
+keycloak:
+  url: ${KEYCLOAK_URL:http://localhost:7000}
+  realm: ${KEYCLOAK_REALM:my-care-realm}
+  client-id: ${KEYCLOAK_CLIENT_ID:gateway-client}
+  client-secret: ${KEYCLOAK_CLIENT_SECRET:}
+  token-url: ${KEYCLOAK_TOKEN_URL:${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/token}
+  user-info-url: ${KEYCLOAK_USER_INFO_URL:${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM}/protocol/openid-connect/userinfo}
+
+gateway:
+  header:
+    keycloak-id: ${KEYCLOAK_ID_HEADER:X-Keycloak-Id}
+    user-id: ${KEYCLOAK_USER_ID:X-User-Id}
+    user-roles: ${USER_ROLES_HEADER:X-User-Roles}
+    auth-token: ${GATEWAY_AUTH_TOKEN_HEADER:X-Auth-Token}
+
+  access:
+    services:
+      user-service:
+        path: /api/v1/user-service/**
+        roles: [ BLOCKED ]
+
+      client-service:
+        path: /api/v1/client-service/**
+        roles: [ INDIVIDUAL, REPRESENTATIVE, COMPANY,
+                 REPRESENTATIVE_ADMIN,
+                 INSURANCE_SPECIALIST_IC, INSURANCE_SPECIALIST_CC,
+                 INSURANCE_CLAIM_SPECIALIST_IC, INSURANCE_CLAIM_SPECIALIST_CC,
+                 INSURANCE_MANAGER, INSURANCE_MODERATOR,
+                 MY_CARE_ADMIN ]
+
+      employee-service:
+        path: /api/v1/employee-service/**
+        roles: [ REPRESENTATIVE_ADMIN,
+                 INSURANCE_SPECIALIST_IC, INSURANCE_SPECIALIST_CC,
+                 INSURANCE_CLAIM_SPECIALIST_IC, INSURANCE_CLAIM_SPECIALIST_CC,
+                 INSURANCE_MANAGER,
+                 MY_CARE_ADMIN ]
+
+      info-service:
+        path: /api/v1/info-service-new/**
+        roles: [ PUBLIC ]
+
+      auto-service:
+        path: /api/v1/auto-service/**
+        roles: [ INDIVIDUAL, REPRESENTATIVE, COMPANY,
+                 REPRESENTATIVE_ADMIN,
+                 INSURANCE_SPECIALIST_IC, INSURANCE_SPECIALIST_CC,
+                 INSURANCE_CLAIM_SPECIALIST_IC, INSURANCE_CLAIM_SPECIALIST_CC,
+                 INSURANCE_MANAGER,
+                 MY_CARE_ADMIN ]
+
+      property-service:
+        path: /api/v1/property-service/**
+        roles: [ INDIVIDUAL, REPRESENTATIVE, COMPANY,
+                 REPRESENTATIVE_ADMIN,
+                 INSURANCE_SPECIALIST_IC, INSURANCE_SPECIALIST_CC,
+                 INSURANCE_CLAIM_SPECIALIST_IC, INSURANCE_CLAIM_SPECIALIST_CC,
+                 INSURANCE_MANAGER,
+                 MY_CARE_ADMIN ]
+
+      risks-service:
+        path: /api/v1/risks-service/**
+        roles: [ INDIVIDUAL, REPRESENTATIVE, COMPANY,
+                 REPRESENTATIVE_ADMIN,
+                 INSURANCE_SPECIALIST_IC, INSURANCE_SPECIALIST_CC,
+                 INSURANCE_CLAIM_SPECIALIST_IC, INSURANCE_CLAIM_SPECIALIST_CC,
+                 INSURANCE_MANAGER,
+                 MY_CARE_ADMIN ]
+
+      promo-service:
+        path: /api/v1/promo-service/**
+        roles: [ PUBLIC ]
+
+      travel-service:
+        path: /api/v1/travel-service/**
+        roles: [ INDIVIDUAL, REPRESENTATIVE, COMPANY,
+                 REPRESENTATIVE_ADMIN,
+                 INSURANCE_SPECIALIST_IC, INSURANCE_SPECIALIST_CC,
+                 INSURANCE_CLAIM_SPECIALIST_IC, INSURANCE_CLAIM_SPECIALIST_CC,
+                 INSURANCE_MANAGER,
+                 MY_CARE_ADMIN ]
+
+      dms-service:
+        path: /api/v1/dms-service/**
+        roles: [ INDIVIDUAL, REPRESENTATIVE, COMPANY,
+                 REPRESENTATIVE_ADMIN,
+                 INSURANCE_SPECIALIST_IC, INSURANCE_SPECIALIST_CC,
+                 INSURANCE_CLAIM_SPECIALIST_IC, INSURANCE_CLAIM_SPECIALIST_CC,
+                 INSURANCE_MANAGER,
+                 MY_CARE_ADMIN ]
+
+      document-service:
+        path: /api/v1/document-service/**
+        roles: [ INDIVIDUAL, REPRESENTATIVE, COMPANY,
+                 REPRESENTATIVE_ADMIN,
+                 INSURANCE_SPECIALIST_IC, INSURANCE_SPECIALIST_CC,
+                 INSURANCE_CLAIM_SPECIALIST_IC, INSURANCE_CLAIM_SPECIALIST_CC,
+                 INSURANCE_MANAGER, INSURANCE_MODERATOR,
+                 MY_CARE_ADMIN ]
+
+      notification-service:
+        path: /api/v1/notification-service/**
+        roles: [ INDIVIDUAL, REPRESENTATIVE, COMPANY,
+                 REPRESENTATIVE_ADMIN,
+                 INSURANCE_SPECIALIST_IC, INSURANCE_SPECIALIST_CC,
+                 INSURANCE_CLAIM_SPECIALIST_IC, INSURANCE_CLAIM_SPECIALIST_CC,
+                 INSURANCE_MANAGER, INSURANCE_MODERATOR,
+                 MY_CARE_ADMIN ]
+
+      aviation-service:
+        path: /api/v1/aviation-service/**
+        roles: [ REPRESENTATIVE, COMPANY,
+                 REPRESENTATIVE_ADMIN,
+                 INSURANCE_SPECIALIST_IC, INSURANCE_SPECIALIST_CC,
+                 INSURANCE_CLAIM_SPECIALIST_IC, INSURANCE_CLAIM_SPECIALIST_CC,
+                 INSURANCE_MANAGER,
+                 MY_CARE_ADMIN ]
+
+logging:
+  level:
+    root: INFO
+    org.springframework.security: INFO
+    ru.astondevs.mycare: WARN
+    ru.astondevs.mycare.config.handlers: INFO
+    ru.astondevs.mycare.config: INFO
+    ru.astondevs.mycare.utils.HttpUtils: INFO
+
+rate-limiter-settings:
+  rate-limit:
+    default-policy:
+      replenish-rate: 10
+      burst-capacity: 20
+
+    services:
+      user:
+        replenish-rate: 20
+        burst-capacity: 40
+      client:
+        replenish-rate: 20
+        burst-capacity: 40
+      employee:
+        replenish-rate: 20
+        burst-capacity: 40
+
+      info:
+        replenish-rate: 40
+        burst-capacity: 80
+      promo:
+        replenish-rate: 40
+        burst-capacity: 80
+      storage:
+        replenish-rate: 50
+        burst-capacity: 100
+
+      auto:
+        replenish-rate: 5
+        burst-capacity: 10
+      property:
+        replenish-rate: 5
+        burst-capacity: 10
+      travel:
+        replenish-rate: 5
+        burst-capacity: 10
+      dms:
+        replenish-rate: 5
+        burst-capacity: 10
+      aviation:
+        replenish-rate: 5
+        burst-capacity: 10
+      risks:
+        replenish-rate: 5
+        burst-capacity: 10
+
+      document:
+        replenish-rate: 20
+        burst-capacity: 40
+      notification:
+        replenish-rate: 20
+        burst-capacity: 40
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 10s
+        failureRateThreshold: 50
+        eventConsumerBufferSize: 10
+        recordExceptions:
+          - org.springframework.web.client.HttpServerErrorException
+          - java.util.concurrent.TimeoutException
+          - java.io.IOException
+          - java.net.ConnectException
+          - org.springframework.cloud.gateway.support.NotFoundException
+  timelimiter:
+    configs:
+      default:
+        timeoutDuration: 5s

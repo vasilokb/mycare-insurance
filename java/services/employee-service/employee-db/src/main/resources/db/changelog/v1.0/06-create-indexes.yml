@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: alter-table-employees
+      author: pavel bakanov
+      changes:
+        - sqlFile:
+            path: classpath:db/changelog/v1.0/sql/06-create-indexes.sql

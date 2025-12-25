@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: modify-columns-to-property-and-property-insurance-table
+      author: Artyom Karpuk
+      changes:
+        - renameColumn:
+            tableName: property
+            newColumnName: cost_of_finishing
+            oldColumnName: cost_in_decoration
+        - renameColumn:
+            tableName: property
+            newColumnName: cost_of_property
+            oldColumnName: cost_in_property

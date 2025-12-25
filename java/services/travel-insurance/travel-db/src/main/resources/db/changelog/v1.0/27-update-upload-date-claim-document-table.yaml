@@ -1,0 +1,12 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_set_default_upload_date
+      author: Nazar_Darvesh
+      changes:
+        - sqlFile:
+            path: ${CHANGELOG_DIR}/v1.0/sql/create-set-default-upload-date.sql
+            splitStatements: false
+
+        - sqlFile:
+            path: ${CHANGELOG_DIR}/v1.0/sql/create-upload-date-trigger.sql
+            splitStatements: false

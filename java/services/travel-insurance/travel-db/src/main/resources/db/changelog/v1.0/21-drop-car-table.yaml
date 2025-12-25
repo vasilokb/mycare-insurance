@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: drop_car_table
+      author: Nazar_Darvesh
+      preConditions:
+        - onFail: "MARK_RAN"
+        - tableExists:
+            tableName: "car"
+      changes:
+        - dropTable:
+            tableName: car

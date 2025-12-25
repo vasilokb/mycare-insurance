@@ -1,0 +1,19 @@
+.paper {
+  padding: 16px;
+  text-align: center;
+  cursor: default;
+  transition: background-color 0.3s, border-color 0.3s;
+
+  border: 2px dashed;
+  border-color: rgba(0, 0, 0, 0.23);
+  background-color: #fff;
+
+  &:hover {
+    border-color: #1976d2;
+  }
+}
+
+.active {
+  border-color: #1976d2 !important;
+  background-color: rgba(25, 118, 210, 0.04);
+}

@@ -1,0 +1,37 @@
+databaseChangeLog:
+  - changeSet:
+      id: add_gen_random_uuid
+      author: Aleksandr_Bratchin
+      changes:
+        - addDefaultValue:
+            tableName: address
+            columnName: address_id
+            defaultValueComputed: "gen_random_uuid()"
+        - addDefaultValue:
+            tableName: agreement
+            columnName: property_agreement_id
+            defaultValueComputed: "gen_random_uuid()"
+        - addDefaultValue:
+            tableName: apartment_property
+            columnName: apartment_property_id
+            defaultValueComputed: "gen_random_uuid()"
+        - addDefaultValue:
+            tableName: building_property
+            columnName: building_property_id
+            defaultValueComputed: "gen_random_uuid()"
+        - addDefaultValue:
+            tableName: commercial_property
+            columnName: commercial_property_id
+            defaultValueComputed: "gen_random_uuid()"
+        - addDefaultValue:
+            tableName: house_property
+            columnName: house_property_id
+            defaultValueComputed: "gen_random_uuid()"
+        - addDefaultValue:
+            tableName: property_insurance
+            columnName: property_insurance_id
+            defaultValueComputed: "gen_random_uuid()"
+        - addDefaultValue:
+            tableName: property_type
+            columnName: property_type_id
+            defaultValueComputed: "gen_random_uuid()"

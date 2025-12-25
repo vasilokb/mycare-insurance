@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-default-value-to-date
+      author: Artyom Karpuk
+      changes:
+        - addDefaultValue:
+            tableName: claim_document
+            columnName: upload_date
+            defaultValueComputed: CURRENT_TIMESTAMP
+        - addDefaultValue:
+            tableName: risk_insurance
+            columnName: creation_date
+            defaultValueComputed: CURRENT_TIMESTAMP
+        - addDefaultValue:
+            tableName: risk_insurance_claim
+            columnName: date_of_claim
+            defaultValueComputed: CURRENT_TIMESTAMP

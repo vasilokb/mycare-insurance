@@ -1,0 +1,21 @@
+.errorMessage.errorMessage  {
+  // font-size: 0.75rem;
+  font-size: 14px;
+  line-height: 1.66;
+  text-align: left;
+  margin-top: 3px;
+  margin-right: 14px;
+  margin-left: 14px;
+}
+
+.fieldWrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.radioGroupFormControl.radioGroupFormControl {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 20px;
+}

@@ -1,0 +1,26 @@
+
+.container {
+  position: relative;
+  display: inline-flex;
+  margin-bottom: -8px;
+}
+
+.label {
+  inset: 0 0 6px 0;
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.circleContainer {
+  position: relative;
+
+  .circle {
+    inset: 0;
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

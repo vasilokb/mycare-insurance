@@ -1,0 +1,32 @@
+.container {
+  display: flex;
+
+}
+
+.section {
+  width: 100vw;
+
+  & > * {
+    padding: 1rem;
+  }
+}
+
+.header {
+  width: 100%;
+  background-color: var(--secondary-main);
+}
+
+.dialog {
+  max-width: 500px;
+  width: 80vw;
+  padding: clamp(10px, 1rem, 25px);
+}
+
+.main {
+  display: flex;
+  justify-content: center;
+
+  & > * {
+    flex-grow: 1;
+  }
+}

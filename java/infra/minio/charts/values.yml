@@ -1,0 +1,55 @@
+# MinIO Distributed Configuration
+Release:
+  Name: myminio
+
+# Authentication
+rootUser: ""
+rootPassword: ""
+
+# Network Configuration
+Network:
+  namespace: minio
+  clusterDomain: cluster.local  
+  typeNode: NodePort
+  protocol: TCP
+  Minio:
+    portApi: 9000
+    portConsole: 9001
+    nodePortApi: 30030
+    nodePortConsole: 30031
+
+# Node Configuration 
+Node:
+  worker1: "my-care-k8s-worker2"
+  worker2: "my-care-k8s-worker3" 
+  worker3: "my-care-k8s-worker4"
+
+# Resources
+Resources:
+  Minio:
+    Requests:
+      cpu: 200m
+      memory: 256Mi
+    Limits:
+      cpu: 250m
+      memory: 512Mi
+
+# Image/Container
+Spec:
+  replicaCount: 3  
+  revisionHistoryLimit: 3
+  Minio:
+    container: minio
+    image: quay.io/minio/minio
+    tag: RELEASE.2025-01-20T14-49-07Z
+
+# Volume Configuration
+Volume:
+  nameMinio: data 
+  mountPath: /data
+  hostPathMinio: /mnt/data/minio
+  size: 5Gi
+
+# Secrets
+Secrets:
+  name: minio-security

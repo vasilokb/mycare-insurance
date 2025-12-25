@@ -1,0 +1,54 @@
+import webpack from 'webpack';
+import path from 'path';
+// import packageJson from './package.json';
+import { BuildEnv, BuildPaths } from './configs/build/types/config';
+import { buildWebpackConfig } from './configs/build/buildWebpackConfig';
+
+export default (env: BuildEnv): webpack.Configuration => {
+  const paths: BuildPaths = {
+    entry: path.resolve(__dirname, 'src', 'index.tsx'),
+    build: path.resolve(__dirname, 'build'),
+    html: path.resolve(__dirname, 'public', 'index.html'),
+    src: path.resolve(__dirname, 'src'),
+    public: path.resolve(__dirname, 'public'),
+  };
+
+  const mode = env.mode || 'development';
+  const PORT = env.port || 3009;
+
+  const isDev = mode === 'development';
+
+  const config: webpack.Configuration = buildWebpackConfig({
+    mode,
+    paths,
+    isDev,
+    port: PORT,
+  });
+
+  config.plugins.push(
+    new webpack.container.ModuleFederationPlugin({
+      name: 'shared_ui',
+      filename: 'remoteEntry.js',
+      exposes: {
+        './ui': './src/ui',
+      },
+      // shared: {
+      //   ...packageJson.dependencies,
+      //   react: {
+      //     eager: true,
+      //     requiredVersion: packageJson.dependencies['react'],
+      //   },
+      //   'react-router-dom': {
+      //     eager: true,
+      //     requiredVersion: packageJson.dependencies['react-router-dom'],
+      //   },
+      //   'react-dom': {
+      //     eager: true,
+      //     requiredVersion: packageJson.dependencies['react-dom'],
+      //   },
+      // },
+    })
+  );
+
+  return config;
+};

@@ -1,0 +1,123 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}-sts-minio
+  namespace: {{ .Values.Network.namespace }}
+  labels:
+    app: {{ .Release.Name }}-minio
+spec:
+  serviceName: {{ .Release.Name }}-svc-minio-headless  # ⚠️ Ссылка на HEADLESS service
+  replicas: {{ .Values.Spec.replicaCount }}
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}-minio
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}-minio
+    spec:
+      serviceAccountName: {{ .Release.Name }}-minio-account
+      securityContext:
+        fsGroup: 1001
+        runAsUser: 1001
+        runAsGroup: 1001
+      
+      # Init container для настройки прав
+      initContainers:
+      - name: volume-permissions
+        image: busybox
+        command:
+          - sh
+          - -c
+          - |
+            echo "Setting up MinIO data directory..."
+            mkdir -p {{ .Values.Volume.mountPath }}
+            chown -R 1001:1001 {{ .Values.Volume.mountPath }}
+            chmod -R 755 {{ .Values.Volume.mountPath }}
+            ls -la {{ .Values.Volume.mountPath }}
+        volumeMounts:
+          - name: {{ .Values.Volume.nameMinio }}-mount
+            mountPath: {{ .Values.Volume.mountPath }}
+        securityContext:
+          runAsUser: 0
+      
+      # Основной контейнер MinIO - DISTRIBUTED MODE
+      containers:
+      - name: {{ .Values.Spec.Minio.container }}
+        image: {{ .Values.Spec.Minio.image }}:{{ .Values.Spec.Minio.tag }}
+        imagePullPolicy: IfNotPresent
+        
+        command:
+          - /bin/sh
+          - -c
+          - |
+            echo "Starting MinIO distributed cluster..."
+            exec minio server \
+              http://myminio-sts-minio-0.myminio-svc-minio-headless.minio.svc.cluster.local:9000/data \
+              http://myminio-sts-minio-1.myminio-svc-minio-headless.minio.svc.cluster.local:9000/data \
+              http://myminio-sts-minio-2.myminio-svc-minio-headless.minio.svc.cluster.local:9000/data \
+              --console-address :9001
+        
+        # Environment variables
+        env:
+        - name: MINIO_ROOT_USER
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.Secrets.name }}
+              key: username
+        - name: MINIO_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: {{ .Values.Secrets.name }}
+              key: password
+        - name: MINIO_BROWSER
+          value: "on"
+        
+        # Ресурсы
+        resources:
+          requests:
+            cpu: {{ .Values.Resources.Minio.Requests.cpu }}
+            memory: {{ .Values.Resources.Minio.Requests.memory }}
+          limits:
+            cpu: {{ .Values.Resources.Minio.Limits.cpu }}
+            memory: {{ .Values.Resources.Minio.Limits.memory }}
+        
+        # Порты
+        ports:
+        - name: api
+          containerPort: {{ .Values.Network.Minio.portApi }}
+        - name: console
+          containerPort: {{ .Values.Network.Minio.portConsole }}
+        
+        # Health checks
+        livenessProbe:
+          httpGet:
+            path: /minio/health/live
+            port: api
+          initialDelaySeconds: 60  
+          periodSeconds: 10
+          timeoutSeconds: 5
+        readinessProbe:
+          httpGet:
+            path: /minio/health/ready
+            port: api
+          initialDelaySeconds: 30
+          periodSeconds: 5
+          timeoutSeconds: 3
+        
+        # Volume mounts
+        volumeMounts:
+        - name: {{ .Values.Volume.nameMinio }}-mount
+          mountPath: {{ .Values.Volume.mountPath }}
+  
+  # Volume claims
+  volumeClaimTemplates:
+  - metadata:
+      name: {{ .Values.Volume.nameMinio }}-mount
+    spec:
+      accessModes: ["ReadWriteOnce"]
+      resources:
+        requests:
+          storage: {{ .Values.Volume.size }}
+      storageClassName: ""

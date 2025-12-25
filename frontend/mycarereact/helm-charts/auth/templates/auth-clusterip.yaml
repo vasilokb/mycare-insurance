@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-svc-clusterip
+  namespace: {{ .Values.mycareFrontend.namespace }}
+spec:
+  selector:
+    app: {{ .Release.Name }}-app
+  ports:
+    - port: {{ .Values.mycareFrontend.containerPort }}
+      name: {{ .Release.Name }}-connection-clusterip
+      protocol: {{ .Values.mycareFrontend.protocol }}
+      targetPort: {{ .Values.mycareFrontend.containerPort }}
+  type: {{ .Values.mycareFrontend.typeClusterIP }}

@@ -1,0 +1,10 @@
+[33mff44c68[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mMYCR-2356[m[33m, [m[1;31morigin/MYCR-2356[m[33m)[m HEAD@{0}: reset: moving to origin/MYCR-2356
+[33mff44c68[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mMYCR-2356[m[33m, [m[1;31morigin/MYCR-2356[m[33m)[m HEAD@{1}: commit (merge): Принятые изменения из основной ветки
+[33m88b3ff4[m HEAD@{2}: commit: feat: Рефакторинг тестов по US-7.1.0 Отправка заявки на оформление страхования (Квартира)
+[33m86aada0[m[33m ([m[1;32mmain[m[33m)[m HEAD@{3}: checkout: moving from main to MYCR-2356
+[33m86aada0[m[33m ([m[1;32mmain[m[33m)[m HEAD@{4}: checkout: moving from MYCR-2356 to main
+[33m86aada0[m[33m ([m[1;32mmain[m[33m)[m HEAD@{5}: checkout: moving from main to MYCR-2356
+[33m86aada0[m[33m ([m[1;32mmain[m[33m)[m HEAD@{6}: checkout: moving from main to main
+[33m86aada0[m[33m ([m[1;32mmain[m[33m)[m HEAD@{7}: checkout: moving from MYCR-2329 to main
+[33m47d5a86[m[33m ([m[1;31morigin/MYCR-2329[m[33m, [m[1;32mMYCR-2329[m[33m)[m HEAD@{8}: checkout: moving from main to MYCR-2329
+[33m86aada0[m[33m ([m[1;32mmain[m[33m)[m HEAD@{9}: clone: from git.astondevs.ru:aston/my-care/aqa_my_care.git

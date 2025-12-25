@@ -1,0 +1,8 @@
+/info-db/target/
+/info-domain/target/
+/info-impl/target/
+/info-impl/src/main/resources/custom.yml
+.idea/
+/info-impl/src/main/resources/for-start.yml
+/logs/
+/info-impl/logs/

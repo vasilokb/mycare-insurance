@@ -1,0 +1,23 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-columns-to-house-propety-table
+      author: Pavel_Zhykhar
+      changes:
+        - sqlFile:
+            path: db/changelog/v1.0/sql/add-geography-enum.sql
+        - sqlFile:
+            path: db/changelog/v1.0/sql/add-program-enum.sql
+
+        - addColumn:
+            tableName: house_property
+            columns:
+              - column:
+                  name: geography
+                  type: Geography
+                  constraints:
+                    nullable: false
+              - column:
+                  name: program
+                  type: Program
+                  constraints:
+                    nullable: false

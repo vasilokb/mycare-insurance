@@ -1,0 +1,83 @@
+stages:
+  - build
+  - package
+  - docker
+  - deploy
+default:
+  tags:
+    - dev-java-runner
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=./.m2/repository"
+  MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
+
+build:
+  image: maven:3.9.6
+  stage: build
+  script:
+    - mvn --settings .m2/settings.xml $MAVEN_CLI_OPTS clean compile
+  rules:
+    - if: '$CI_PIPELINE_SOURCE' # Сборка ВСЕГДА для любого события__
+
+package:
+  image: maven:3.9.6
+  stage: package
+  script:
+    - mvn --settings .m2/settings.xml $MAVEN_CLI_OPTS -DskipTests package
+  artifacts:
+    expire_in: 30 min
+    paths:
+      - target/*.jar
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "develop"' # Только для develop
+    - if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"' # И MR в develop
+
+docker:
+  image: docker:stable
+  stage: docker
+  variables:
+    DOCKER_TLS_CERTDIR: ''
+    DOCKER_HOST: tcp://${SERVER_IP}:2375
+    DOCKER_DRIVER: overlay2
+  script:
+    - echo "${AND_DOCKER_REGISTRY_RW_PASS}" | docker login -u ${AND_REGESTRY_USER_RW} ${AND_DOCKER_REGISTRY_NAME} --password-stdin
+    - docker build --tag ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG} .
+    - docker push ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  dependencies:
+    - package
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "develop"' # Только для develop
+    - if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"' # И MR в develop
+
+deploy:
+  image: docker:stable
+  stage: deploy
+  variables:
+    DOCKER_TLS_CERTDIR: ''
+    DOCKER_HOST: tcp://${SERVER_IP}:2375
+    DOCKER_DRIVER: overlay2
+  before_script:
+    - echo "${AND_DOCKER_REGISTRY_RW_PASS}" | docker login -u ${AND_REGESTRY_USER_RW} ${AND_DOCKER_REGISTRY_NAME} --password-stdin
+    - docker stop ${CI_PROJECT_NAME} || true
+    - docker kill ${CI_PROJECT_NAME} || true
+    - docker rm -v -f ${CI_PROJECT_NAME} || true
+    - docker pull ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  script:
+    - docker run -d 
+      --restart=unless-stopped 
+      --name ${CI_PROJECT_NAME}
+      --publish 8765:9000
+      --network my_care
+      --env-file ${GATEWAY_ENV}
+      --env "SERVER_IP=${SERVER_IP}"
+      ${AND_DOCKER_REGISTRY_NAME}/${CI_PROJECT_PATH_SLUG}:${CI_COMMIT_REF_SLUG}
+  after_script:
+    - docker system prune -af --filter "label!=keep"
+  resource_group: ${CI_ENVIRONMENT_SLUG}
+  rules:
+    - if: '$CI_COMMIT_REF_NAME == "develop"' # Прямой пуш в develop
+      when: always
+    - if: '$CI_MERGE_REQUEST_IID && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "develop"' # MR в develop
+      when: always
+
+

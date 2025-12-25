@@ -1,0 +1,33 @@
+version: "3.8"
+services:
+
+  # Keycloak
+  mycare-keycloak:
+    image: quay.io/keycloak/keycloak:24.0
+    container_name: "mycare-keycloak"
+    environment:
+      - KEYCLOAK_ADMIN=${KEYCLOAK_ADMIN}
+      - KEYCLOAK_ADMIN_PASSWORD=${KEYCLOAK_ADMIN_PASSWORD}
+
+    command: start-dev --import-realm
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import
+      - ./keycloak/themes/MyCare:/opt/keycloak/themes/MyCare/
+    ports:
+      - "8080:8080"
+    networks:
+      - mycare
+
+networks:
+  mycare:
+    name: mycare
+
+# roles: manager moderator user
+# email: manag@manag.manag - all roles
+# email: tmp@tmp.tmp - user role
+# passwords: password
+# clientId=api-gateway
+# redirectUris=["http://localhost:9000", "http://localhost:9000/login/oauth2/code/*"]
+# 9000 - api-gateway port
+# login link: http://localhost:9000/oauth2/authorization/keycloak
+# logout: http://localhost:9000/logout

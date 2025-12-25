@@ -1,0 +1,20 @@
+{
+  "propertyAgreementId": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "propertyInsuranceId": "71a007cd-df23-45c2-bfa7-bddc488c4205",
+  "agreementNumber": "2025002",
+  "date": "2025-02-10",
+  "isActive": false,
+  "paymentStatus": "PENDING",
+  "addressResponseDto": {
+    "city": "Екатеринбург",
+    "street": "Блюхера",
+    "houseNumber": "348"
+  },
+  "propertyInsuranceResponseDto": {
+    "startDate": "2025-04-18",
+    "endDate": "2025-04-20"
+  },
+  "propertyResponseDto": {
+    "propertyType": "HOUSE_PROPERTY"
+  }
+}

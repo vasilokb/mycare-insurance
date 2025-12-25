@@ -1,0 +1,42 @@
+stages:
+  - deploy
+
+.deploy-template:
+  stage: deploy
+  image: docker:latest
+  tags:
+   - runner-free
+  script:
+    - docker compose -f docker-compose.yml down || true
+    - docker compose -f docker-compose.yml up --force-recreate -d
+  after_script:
+    - docker system prune -f --filter "label!=keep"
+  dependencies: []
+  resource_group: ${CI_ENVIRONMENT_SLUG}
+
+Deploy:dev:
+  extends: .deploy-template
+  variables:
+    DOCKER_HOST: tcp://172.17.1.36:2375
+  environment:
+    name: dev
+  only:
+    - develop
+
+Deploy:test:
+  extends: .deploy-template
+  variables:
+    DOCKER_HOST: tcp://172.17.1.83:2375
+  environment:
+    name: test
+  only:
+    - release
+
+Deploy:prod:
+  extends: .deploy-template
+  variables:
+    DOCKER_HOST: tcp://172.17.1.61:2375
+  environment:
+    name: prod
+  only:
+    - main

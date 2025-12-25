@@ -1,0 +1,13 @@
+databaseChangeLog:
+  - changeSet:
+      id: update_travel_claim_document_table
+      author: Nazar_Darvesh
+      changes:
+        - renameColumn:
+            tableName: travel_claim_document
+            oldColumnName: document_id
+            newColumnName: travel_claim_document_id
+        - renameColumn:
+            tableName: travel_claim_document
+            oldColumnName: claim_id
+            newColumnName: travel_claim_id

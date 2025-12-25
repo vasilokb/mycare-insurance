@@ -1,0 +1,117 @@
+services:
+  redis-master:
+    image: bitnamilegacy/redis:7.2
+    container_name: redis-master
+    user: "1001:0"
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/bitnami/redis/data
+    environment:
+      - REDIS_REPLICATION_MODE=master
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_AOF_ENABLED=no
+      - REDIS_EXTRA_FLAGS=--maxmemory 256mb --maxmemory-policy allkeys-lru --save 900 1
+    restart: unless-stopped
+    networks:
+      - my_care
+
+  redis-slave:
+    image: bitnamilegacy/redis:7.2
+    container_name: redis-slave
+    ports:
+      - "6380:6379"
+    environment:
+      - REDIS_REPLICATION_MODE=slave
+      - REDIS_MASTER_HOST=redis-master
+      - REDIS_MASTER_PORT_NUMBER=6379
+      - REDIS_MASTER_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_EXTRA_FLAGS=--maxmemory 256mb --maxmemory-policy allkeys-lru
+    depends_on:
+      - redis-master
+    restart: unless-stopped
+    networks:
+      - my_care
+
+  redis-sentinel-1:
+    image: bitnamilegacy/redis-sentinel:7.2
+    container_name: redis-sentinel-1
+    ports:
+      - "26379:26379"
+    environment:
+      - REDIS_MASTER_HOST=redis-master
+      - REDIS_MASTER_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_MASTER_SET=mymaster
+      - REDIS_SENTINEL_QUORUM=2
+      - REDIS_SENTINEL_DOWN_AFTER_MILLISECONDS=3000
+      - REDIS_SENTINEL_RESOLVE_HOSTNAMES=yes
+      - REDIS_SENTINEL_ANNOUNCE_HOSTNAMES=yes
+    depends_on:
+      - redis-master
+      - redis-slave
+    restart: unless-stopped
+    networks:
+      - my_care
+
+  redis-sentinel-2:
+    image: bitnamilegacy/redis-sentinel:7.2
+    container_name: redis-sentinel-2
+    ports:
+      - "26380:26379"
+    environment:
+      - REDIS_MASTER_HOST=redis-master
+      - REDIS_MASTER_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_MASTER_SET=mymaster
+      - REDIS_SENTINEL_QUORUM=2
+      - REDIS_SENTINEL_DOWN_AFTER_MILLISECONDS=3000
+      - REDIS_SENTINEL_RESOLVE_HOSTNAMES=yes
+      - REDIS_SENTINEL_ANNOUNCE_HOSTNAMES=yes
+    depends_on:
+      - redis-master
+      - redis-slave
+    restart: unless-stopped
+    networks:
+      - my_care
+
+  redis-sentinel-3:
+    image: bitnamilegacy/redis-sentinel:7.2
+    container_name: redis-sentinel-3
+    ports:
+      - "26381:26379"
+    environment:
+      - REDIS_MASTER_HOST=redis-master
+      - REDIS_MASTER_PASSWORD=${REDIS_PASSWORD}
+      - REDIS_MASTER_SET=mymaster
+      - REDIS_SENTINEL_QUORUM=2
+      - REDIS_SENTINEL_DOWN_AFTER_MILLISECONDS=3000
+      - REDIS_SENTINEL_RESOLVE_HOSTNAMES=yes
+      - REDIS_SENTINEL_ANNOUNCE_HOSTNAMES=yes
+    depends_on:
+      - redis-master
+      - redis-slave
+    restart: unless-stopped
+    networks:
+      - my_care
+
+  redis-commander:
+    image: ghcr.io/joeferner/redis-commander:latest
+    container_name: redis-commander
+    ports:
+      - "${REDIS_COMMANDER_WEBUI_PORT}:8081"
+    environment:
+      - REDIS_HOST=redis-master
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD}
+    depends_on:
+      - redis-master
+    restart: unless-stopped
+    networks:
+      - my_care
+
+volumes:
+  redis-data:
+
+networks:
+  my_care:
+    external: true

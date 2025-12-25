@@ -1,0 +1,58 @@
+databaseChangeLog:
+  - changeSet:
+      id: create_property_table
+      author: Alexandr_Vasilev
+      changes:
+        - sqlFile:
+            path: db\changelog\v1.0\sql\init-db-enums1.sql
+
+        - createTable:
+            tableName: property
+            columns:
+              - column:
+                  name: property_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+              - column:
+                  name: property_type
+                  type: PropertyTypeDescription
+                  constraints:
+                    nullable: false
+              - column:
+                  name: year_build
+                  type: INTEGER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: wall_material
+                  type: WallMaterial
+              - column:
+                  name: square
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cost_in_property
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: cost_in_decoration
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: usage
+                  type: Usage
+              - column:
+                  name: third_liability
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            constraintName: fk_property_to_property_insurance
+            baseTableName: property_insurance
+            baseColumnNames: property_id
+            referencedTableName: property
+            referencedColumnNames: property_id

@@ -1,0 +1,37 @@
+.root_container {
+  padding-top: 20px;
+  padding-bottom: 50px;
+}
+
+.container {
+  width: clamp(300px, 93vw, 1400px);
+  margin: 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.wrapper {
+  position: relative;
+  border-radius: 20px;
+  max-width: 900px;
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 40px;
+}
+
+@media (max-width: 900px) {
+  .wrapper {
+    padding: 20px;;
+    gap: 30px;
+  }
+}
+
+@media (max-width: 600px) {
+  .wrapper {
+    grid-template-columns: 1fr;
+    padding: 10px;
+    padding-bottom: 70px;
+  }
+}

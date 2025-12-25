@@ -1,0 +1,380 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: Valerii Remizov
+      changes:
+        - sql:
+            dbms: postgresql
+            splitStatements: false
+            stripComments: true
+            sql: |
+              DO $$ BEGIN
+                IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'block_timeout') THEN
+                  CREATE TYPE block_timeout AS ENUM('MONTH', 'YEAR', 'INDEFINITELY');
+                END IF;
+              END $$;
+  - changeSet:
+      id: 2
+      author: Valerii Remizov
+      changes:
+        - sql:
+            dbms: postgresql
+            splitStatements: false
+            stripComments: true
+            sql: |
+              DO $$ BEGIN
+                IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'operation') THEN
+                  CREATE TYPE operation AS ENUM('BLOCK', 'UNBLOCK', 'AUTO_UNBLOCK');
+                END IF;
+              END $$;
+  - changeSet:
+      id: 3
+      author: Valerii Remizov
+      changes:
+        - sql:
+            dbms: postgresql
+            splitStatements: false
+            stripComments: true
+            sql: |
+              DO $$ BEGIN
+                IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'news_status') THEN
+                  CREATE TYPE news_status AS ENUM('PUBLISHED', 'DRAFTED', 'EDITED', 'DELETED');
+                END IF;
+              END $$;
+  - changeSet:
+      id: 4
+      author: Valerii Remizov
+      changes:
+        - sql:
+            dbms: postgresql
+            splitStatements: false
+            stripComments: true
+            sql: |
+              DO $$ BEGIN
+                IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'feedback_status') THEN
+                  CREATE TYPE feedback_status AS ENUM('NEW', 'PUBLISHED', 'BLOCK');
+                END IF;
+              END $$;
+  - changeSet:
+      id: 5
+      author: Valerii Remizov
+      changes:
+        - createTable:
+            tableName: moderator
+            columns:
+              - column:
+                  name: insurance_specialist_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+  - changeSet:
+      id: 6
+      author: Valerii Remizov
+      changes:
+        - createTable:
+            tableName: feedback
+            columns:
+              - column:
+                  name: feedback_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: is_individual
+                  type: BOOLEAN
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: short_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: text
+                  type: VARCHAR(500)
+              - column:
+                  name: rating
+                  type: varchar(1)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: start_datetime
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: insurance_specialist_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_moderator
+                    references: moderator(insurance_specialist_id)
+              - column:
+                  name: update_datetime
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: ins_response
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: status
+                  type: FEEDBACK_STATUS
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 7
+      author: Valerii Remizov
+      changes:
+        - createTable:
+            tableName: block
+            columns:
+              - column:
+                  name: block_id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: feedback_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_feedback
+                    references: feedback(feedback_id)
+                    nullable: false
+              - column:
+                  name: operation
+                  type: BLOCK_TIMEOUT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: operation_datetime
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: insurance_specialist_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_moderator
+                    references: moderator(insurance_specialist_id)
+                    nullable: false
+              - column:
+                  name: block_reason
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: block_timeout
+                  type: BLOCK_TIMEOUT
+                  constraints:
+                    nullable: false
+  - changeSet:
+      id: 8
+      author: Valerii Remizov
+      changes:
+        - createTable:
+            tableName: news
+            columns:
+              - column:
+                  name: news_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: insurance_specialist_id
+                  type: UUID
+                  constraints:
+                    foreignKeyName: fk_moderator
+                    references: moderator(insurance_specialist_id)
+                    nullable: false
+              - column:
+                  name: publication_datetime
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: title
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: text
+                  type: VARCHAR(1000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: update_datetime
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: true
+              - column:
+                  name: status
+                  type: NEWS_STATUS
+                  constraints:
+                    nullable: false
+              - column:
+                  name: file
+                  type: VARCHAR(200)
+                  constraints:
+                    nullable: true
+  - changeSet:
+      id: 9
+      author: Ivan Zlotnikov
+      changes:
+        - sql:
+            dbms: postgresql
+            splitStatements: false
+            stripComments: true
+            sql: |
+              CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+              
+              ALTER TABLE feedback 
+              ALTER COLUMN feedback_id 
+              SET DEFAULT gen_random_uuid();
+              
+              ALTER TABLE news 
+              ALTER COLUMN news_id 
+              SET DEFAULT gen_random_uuid();
+
+  # --- Новый блок для изменения enum-типов на VARCHAR ---
+
+  # Для feedback.status (FEEDBACK_STATUS -> VARCHAR(50))
+  - changeSet:
+      id: 10
+      author: Ivan Zlotnikov
+      changes:
+        - addColumn:
+            tableName: feedback
+            columns:
+              - column:
+                  name: status_tmp
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+  - changeSet:
+      id: 11
+      author: Ivan Zlotnikov
+      changes:
+        - update:
+            tableName: feedback
+            columns:
+              - column:
+                  name: status_tmp
+                  valueComputed: "status"
+  - changeSet:
+      id: 12
+      author: Ivan Zlotnikov
+      changes:
+        - dropColumn:
+            tableName: feedback
+            columnName: status
+  - changeSet:
+      id: 13
+      author: Ivan Zlotnikov
+      changes:
+        - renameColumn:
+            tableName: feedback
+            oldColumnName: status_tmp
+            newColumnName: status
+            columnDataType: VARCHAR(50)
+
+  # Для таблицы block.operation (BLOCK_TIMEOUT -> VARCHAR(50))
+  - changeSet:
+      id: 14
+      author: Ivan Zlotnikov
+      changes:
+        - addColumn:
+            tableName: block
+            columns:
+              - column:
+                  name: operation_tmp
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+  - changeSet:
+      id: 15
+      author: Ivan Zlotnikov
+      changes:
+        - update:
+            tableName: block
+            columns:
+              - column:
+                  name: operation_tmp
+                  valueComputed: "operation"
+  - changeSet:
+      id: 16
+      author: Ivan Zlotnikov
+      changes:
+        - dropColumn:
+            tableName: block
+            columnName: operation
+  - changeSet:
+      id: 17
+      author: Ivan Zlotnikov
+      changes:
+        - renameColumn:
+            tableName: block
+            oldColumnName: operation_tmp
+            newColumnName: operation
+            columnDataType: VARCHAR(50)
+
+  # Для таблицы news.status (NEWS_STATUS -> VARCHAR(50))
+  - changeSet:
+      id: 18
+      author: Ivan Zlotnikov
+      changes:
+        - addColumn:
+            tableName: news
+            columns:
+              - column:
+                  name: status_tmp
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+  - changeSet:
+      id: 19
+      author: Ivan Zlotnikov
+      changes:
+        - update:
+            tableName: news
+            columns:
+              - column:
+                  name: status_tmp
+                  valueComputed: "status"
+  - changeSet:
+      id: 20
+      author: Ivan Zlotnikov
+      changes:
+        - dropColumn:
+            tableName: news
+            columnName: status
+  - changeSet:
+      id: 21
+      author: Ivan Zlotnikov
+      changes:
+        - renameColumn:
+            tableName: news
+            oldColumnName: status_tmp
+            newColumnName: status
+            columnDataType: VARCHAR(50)
+

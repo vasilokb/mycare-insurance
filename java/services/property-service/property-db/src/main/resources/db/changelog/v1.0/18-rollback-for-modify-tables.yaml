@@ -1,0 +1,29 @@
+databaseChangeLog:
+  - changeSet:
+      id: rollback_for_modify_tables
+      author: Pavel_Zhykhar
+      rollback:
+          - renameTable:
+              oldTableName: insurance_claim
+              newTableName: insurance_claims
+          - renameTable:
+              oldTableName: claim_document
+              newTableName: claim_documents
+          - addColumn:
+              tableName: insurance_claim
+              columns:
+                - column:
+                    name: claim_status
+                    type: VARCHAR(255)
+          - addColumn:
+              tableName: claim_document
+              columns:
+                - column:
+                    name: document_content
+                    type: TEXT
+          - dropColumn:
+              tableName: insurance_claim
+              columnName: claim_status
+          - dropColumn:
+              tableName: claim_document
+              columnName: document_url

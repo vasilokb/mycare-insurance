@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: drop_travel_insured_people_table
+      author: Nazar_Darvesh
+      preConditions:
+        - onFail: "MARK_RAN"
+        - tableExists:
+            tableName: "travel_insured_people"
+      changes:
+        - dropTable:
+            tableName: travel_insured_people

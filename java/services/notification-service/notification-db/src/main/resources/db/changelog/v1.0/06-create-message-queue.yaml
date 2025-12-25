@@ -1,0 +1,50 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-message-queue
+      author: Pavel Bakanov
+      changes:
+        - createTable:
+            schemaName: notification_service
+            tableName: message_queue
+            columns:
+              - column:
+                  name: queue_id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: notification_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: queue_status
+                  type: notification_service.QueueStatus
+                  constraints:
+                    nullable: false
+              - column:
+                  name: attempt_count
+                  type: int
+                  defaultValueNumeric: "1"
+                  constraints:
+                    nullable: false
+              - column:
+                  name: scheduled_time
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: processed_time
+                  type: timestamp
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableSchemaName: notification_service
+            baseTableName: message_queue
+            baseColumnNames: notification_id
+            referencedTableSchemaName: notification_service
+            referencedTableName: notification
+            referencedColumnNames: notification_id
+            constraintName: fk_message_queue_notification_id

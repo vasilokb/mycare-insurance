@@ -1,0 +1,21 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "./build/",
+    "baseUrl": "./src",
+    "paths": {
+      "*": ["./*"],
+      "ymaps3": [
+        "./node_modules/@yandex/ymaps3-types"
+      ]
+    },
+    "rootDirs": [
+      "./src",
+      "__jest__"
+    ],
+  },
+  "exclude": [
+    "./node_modules",
+    "./build"
+  ]
+}

@@ -1,0 +1,15 @@
+.my-tabs-123.container {
+  padding: 4px 16px;
+  border-radius: 16px;
+  cursor: pointer;
+  box-shadow: 0 10px 20px -9px rgb(0 0 0 / 20%);
+}
+
+.my-tabs-123 .tab {
+  text-align: center;
+  cursor: pointer;
+  border-radius: 16px;
+  padding: 4px 8px;
+  transition: all linear 0.25s;
+  min-width: min-content;
+}

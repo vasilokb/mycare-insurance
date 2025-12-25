@@ -1,0 +1,1 @@
+export { PromoHero } from './PromoHero';

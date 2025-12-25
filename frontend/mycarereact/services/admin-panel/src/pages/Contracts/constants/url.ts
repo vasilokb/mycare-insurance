@@ -1,0 +1,11 @@
+export const URL = 'http://172.17.1.36';
+export const PORT = 8765;
+export const AUTO_URL = `${URL}:${PORT}/api/v1/auto-service/`;
+export const AUTO_INSURANCE = `${AUTO_URL}auto-agreement`;
+export const TRAVEL_URL = `${URL}:${PORT}/api/v1/travel-service/`;
+export const TRAVEL_INSURANCE = `${TRAVEL_URL}travel-agreement`;
+export const AVIATION_INSURANCE = `${TRAVEL_URL}aviation-agreement`;
+export const PROPERTY_URL = `${URL}:${PORT}/api/v1/property-service/`;
+export const RISK_URL = `${URL}:${PORT}/risks-service/`;
+export const PROPERTY_INSURANCE = `${PROPERTY_URL}propertyagreement`;
+export const DMS_URL = `${URL}:${PORT}/dms-service/`;

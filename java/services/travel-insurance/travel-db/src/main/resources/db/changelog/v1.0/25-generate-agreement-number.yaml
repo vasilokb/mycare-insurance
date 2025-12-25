@@ -1,0 +1,8 @@
+databaseChangeLog:
+  - changeSet:
+      id: generate_agreement_number
+      author: Nazar_Darvesh
+      changes:
+        - sqlFile:
+            path: ${CHANGELOG_DIR}/v1.0/sql/create-agreement-number.sql
+            splitStatements: false

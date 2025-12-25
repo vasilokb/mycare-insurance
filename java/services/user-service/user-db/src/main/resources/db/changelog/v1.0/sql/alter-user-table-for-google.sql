@@ -1,0 +1,2 @@
+ALTER TABLE users ALTER gender DROP NOT NULL;
+ALTER TABLE users ALTER birth_date DROP NOT NULL;

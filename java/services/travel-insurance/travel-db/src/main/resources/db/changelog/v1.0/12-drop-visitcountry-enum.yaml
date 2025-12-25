@@ -1,0 +1,7 @@
+databaseChangeLog:
+  - changeSet:
+      id: drop_visitcountry_enum
+      author: Aleksandr_Bratchin
+      changes:
+        - sqlFile:
+            path: ${CHANGELOG_DIR}/v1.0/sql/drop-visitcountry-enum.sql

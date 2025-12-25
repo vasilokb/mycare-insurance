@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: add_individual_house_procedure
+      author: Gerogiy_Panarin
+      changes:
+        - dropNotNullConstraint:
+            tableName: address
+            columnName: apartment_number
+        - dropNotNullConstraint:
+            tableName: house_property
+            columnName: square
+        - dropNotNullConstraint:
+            tableName: property_insurance
+            columnName: parent_insurance_id
+        - addDefaultValue:
+            tableName: property_insurance
+            columnName: is_deleted
+            defaultValueComputed: "false"
+        - sqlFile:
+            splitStatements: false
+            path: db\changelog\v1.0\sql\add-individual-house-procedure.sql

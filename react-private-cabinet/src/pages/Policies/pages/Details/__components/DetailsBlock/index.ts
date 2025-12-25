@@ -1,0 +1,1 @@
+export { DetailsBlock } from './DetailsBlock';

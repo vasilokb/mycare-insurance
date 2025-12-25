@@ -1,0 +1,83 @@
+filebeat.autodiscover:
+  providers:
+    - type: docker
+      templates:
+        - condition:
+            or:
+              - contains:
+                  docker.container.name: employee-service
+              - contains:
+                  docker.container.name: client-service
+              - contains:
+                  docker.container.name: api-gateway
+              - contains:
+                  docker.container.name: dms-insurance 
+          config:
+            - type: container
+              paths:
+                - /var/lib/docker/containers/${data.docker.container.id}/*.log
+              format: docker
+
+processors:
+  - decode_json_fields:
+      fields: ["log"]
+      target: ""
+      overwrite_keys: true
+
+  - script:
+      lang: javascript
+      source: >
+        function process(event) {
+          var containerName = event.Get("container.name");
+          if (containerName) {
+            event.Put("kafka_topic", "logs-" + containerName.replace(/^\/?/, ''));
+          }
+        }
+
+  - drop_fields:
+      fields: ["log", "stream", "attrs", "time", "ecs", "agent", "input", "host"]
+      ignore_missing: true
+
+# ================================== 3. ОТПРАВКА ДАННЫХ (OUTPUT) ===================================
+# Этот блок описывает, КУДА Filebeat будет отправлять обработанные логи.
+output.kafka:
+  # Указываем адреса и порты ваших брокеров Kafka.
+  hosts: ["172.17.1.61:31081"]
+
+  # САМОЕ ГЛАВНОЕ: Динамический топик.
+  # Эта запись говорит: "Возьми значение из поля `kafka_topic`
+  # (которое мы создали в процессоре) и используй его как имя топика".
+  topic: '%{[kafka_topic]}'
+
+  # --- НАДЕЖНОСТЬ УРОВНЯ PRODUCTION ---
+  # 'all' - это максимальный уровень гарантии. Filebeat будет ждать подтверждения
+  # записи от всех реплик топика в Kafka, прежде чем считать лог отправленным.
+  required_acks: 1
+
+  # Количество повторных попыток отправки в случае сбоя сети.
+  max_retries: 5
+
+  # Стратегия ожидания перед повторной попыткой (от 1 до 60 секунд).
+  backoff:
+    init: 1s
+    max: 60s
+
+  # --- ОПТИМИЗАЦИЯ ---
+  # Включаем сжатие gzip для экономии сетевого трафика и места в Kafka.
+  compression: gzip
+
+  # --- БЕЗОПАСНОСТЬ ---
+  # Временно выключено по вашему запросу. В реальном production здесь должно быть 'true'.
+  ssl.enabled: false
+  # Оставляю закомментированные строки как напоминание для DevOps, что нужно настроить:
+  # ssl.certificate_authorities: ["/etc/filebeat/certs/ca.pem"]
+  # ssl.certificate: "/etc/filebeat/certs/filebeat.pem"
+  # ssl.key: "/etc/filebeat/certs/filebeat.key"
+
+
+# ================================== 4. ОБЩИЕ НАСТРОЙКИ ===================================
+# Уровень логирования самого Filebeat. 'info' - хороший баланс для production.
+logging.level: info
+
+# Эта опция относится к Elasticsearch, для вывода в Kafka она не нужна.
+setup.ilm.enabled: false

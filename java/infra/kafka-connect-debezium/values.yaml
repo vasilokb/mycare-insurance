@@ -1,0 +1,39 @@
+replicaCount: 1
+
+image:
+  repository: debezium/connect
+  tag: "2.7.3.Final"
+
+kafka:
+  bootstrapServers: "kafka-kafkaui-svc-kafka-external-0.kafka-ins.svc.cluster.local:9094"
+
+config:
+  groupId: "connect-cluster"
+  configStorageTopic: "connect-configs"
+  offsetStorageTopic: "connect-offsets" 
+  statusStorageTopic: "connect-status"
+  configStorageReplicationFactor: 1
+  offsetStorageReplicationFactor: 1
+  statusStorageReplicationFactor: 1
+
+connectors:
+  postgres:
+    enabled: true
+    hostname: "172.17.1.36"
+    port: 5432
+    user: "" #Определим в CI
+    password: "" #Определим в CI
+    database: "mycrdb"
+    serverName: "postgres-server"
+
+resources:
+  requests:
+    memory: "512Mi"
+    cpu: "300m"
+  limits:
+    memory: "1Gi"
+    cpu: "500m"
+
+service:
+  type: ClusterIP
+  port: 8083

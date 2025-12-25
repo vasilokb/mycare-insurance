@@ -1,0 +1,93 @@
+stages:
+  - test
+  - allure
+  - remove
+
+variables:
+  MAVEN_IMAGE: maven:3.9.6-eclipse-temurin-21-alpine
+  MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
+  ALLURE_VERSION: 2.27.0
+
+api:
+  stage: test
+  image: ${MAVEN_IMAGE}
+  script:
+    - mvn clean test -pl api -am -Dmaven.repo.local=.m2/repository
+    # - mvn -pl core install -Dmaven.repo.local=../.m2/repository
+    # - mvn -pl api clean test -Dmaven.repo.local=../.m2/repository
+    # - cd ./api
+    # - mvn clean test -Dmaven.repo.local=../.m2/repository
+  tags:
+    - ins-k8s-runner
+  cache:
+    paths:
+      - .m2/repository
+
+  artifacts:
+    when: always
+    paths:
+      - ${CI_PROJECT_DIR}/api/target/surefire-reports
+  allow_failure: true
+
+ui-selenium:
+  stage: test
+  tags:
+    - ins-k8s-runner
+  image: ${MAVEN_IMAGE}
+  script:
+    - mvn clean test -pl ui-selenium -am -Dmaven.repo.local=.m2/repository
+    # - mvn -pl core install -Dmaven.repo.local=../.m2/repository
+    # - mvn -pl ui-selenium clean test -Dmaven.repo.local=../.m2/repository
+    # - cd ./ui-selenium
+    # - mvn clean test  -Dmaven.repo.local=../.m2/repository
+  cache:
+    paths:
+      - .m2/repository
+
+  artifacts:
+    when: always
+    paths:
+      - ${CI_PROJECT_DIR}/ui-selenium/target/surefire-reports
+  allow_failure: true
+
+Allure:
+  stage: allure
+  dependencies:
+    - 'ui-selenium'
+    - 'api'
+  image: ${MAVEN_IMAGE}
+  script:
+    - mkdir -p target/allure-results
+    - cp -r ${CI_PROJECT_DIR}/api/target/surefire-reports/* target/allure-results
+    - cp -r ${CI_PROJECT_DIR}/ui-selenium/target/surefire-reports/* target/allure-results
+    - mvn allure:report
+  cache:
+    paths:
+      - .m2/repository
+  tags:
+    - ins-k8s-runner
+  artifacts:
+    paths:
+      - ${CI_PROJECT_DIR}/target/site/allure-maven-plugin
+
+Allure_visualisation:
+  when: manual
+  variables:
+    DOCKER_TLS_CERTDIR: ''
+    DOCKER_HOST: tcp://172.17.1.36:2375
+    DOCKER_DRIVER: overlay2
+  dependencies:
+    - 'ui-selenium'
+    - 'api'
+  stage: allure
+  image: docker:stable
+  script:
+    - mkdir -p target/allure-results
+    - cp -r ${CI_PROJECT_DIR}/ui-selenium/target/surefire-reports/* target/allure-results
+    - cp -r ${CI_PROJECT_DIR}/api/target/surefire-reports/* target/allure-results
+    - docker rm allure_server -f || true
+    - docker build -t aqaallure:1.0.0 . || true
+    - echo "Сервер будет запущен на http://172.17.1.36:45000"
+    - docker run -p 45000:45000 --name allure_server aqaallure:1.0.0
+  after_script:
+    - docker rm allure_server -f || true

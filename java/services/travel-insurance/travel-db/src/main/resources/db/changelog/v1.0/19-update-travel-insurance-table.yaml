@@ -1,0 +1,30 @@
+databaseChangeLog:
+  - changeSet:
+      id: update_travel_insurance_table
+      author: Nazar_Darvesh
+      changes:
+        - dropColumn:
+            tableName: travel_insurance
+            columnName: address_id
+        - dropColumn:
+            tableName: travel_insurance
+            columnName: car_program_id
+        - dropColumn:
+            tableName: travel_insurance
+            columnName: sport
+        - dropColumn:
+            tableName: travel_insurance
+            columnName: options_pack_id
+        - dropColumn:
+            tableName: travel_insurance
+            columnName: country
+        - addColumn:
+            tableName: travel_insurance
+            columns:
+              - column:
+                  name: aviation_program_id
+                  type: UUID
+                  constraints:
+                    nullable: true
+                    foreignKeyName: fk_travel_insurance_aviation_program
+                    references: aviation_program(aviation_program_id)

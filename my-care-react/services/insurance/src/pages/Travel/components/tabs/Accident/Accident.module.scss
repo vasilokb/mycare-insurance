@@ -1,0 +1,32 @@
+.container {
+  width: 100%;
+  overflow: hidden;
+  padding: 60px 0px;
+}
+
+.title.title {
+  margin-bottom: 60px;
+}
+
+
+.listElement {
+  position: relative;
+  margin-bottom: 20px;
+
+  &::before {
+    position: absolute;
+    top: 10px;
+    left: -15px;
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: rgb(169, 48, 182);
+  }
+} 
+
+.boldText.boldText  {
+  font-weight: bold;
+  margin-top: 40px;
+  margin-bottom: 20px;
+}

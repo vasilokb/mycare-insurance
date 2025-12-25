@@ -1,0 +1,7 @@
+/public
+/.git
+/.vscode
+/build
+/node_modules
+/services/*/node_modules
+/services/*/public
